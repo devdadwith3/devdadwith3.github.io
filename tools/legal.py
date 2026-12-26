@@ -17,7 +17,7 @@ def tarih(s,L): return re.sub(r'(<p class="m">)(Last updated|Son güncelleme): [
 def taslak(s,L,n): return s.replace('</p>','</p>\n<p class="draft">'+DRAFT[L].format(n=n)+'</p>',1)
 def ek(s,L): return s.replace('<h2>'+('İletişim' if L else 'Contact')+'</h2>',f'<h2>{SITE[L][0]}</h2>\n<p>{SITE[L][1]}</p>\n<h2>'+('İletişim' if L else 'Contact')+'</h2>')
 # taslak oyunların verileri
-F={'shinecatch':'hesap reklam satis geri bildirim duello analitik','mud-to-glory':'hesap reklam satis','last-bid':'reklam satis','lost-and-balanced':'reklam satis','maze-pals':'cocuk reklam satis'}
+F={'shinecatch':'hesap reklam satis geri bildirim duello analitik','mud-to-glory':'hesap reklam satis','final-bid':'reklam satis','lost-and-balanced':'reklam satis','maze-pals':'cocuk reklam satis'}
 def var(i,k): return k in F[i].split()
 def gizlilik(g,L):
     i,n=g['id'],g['name']

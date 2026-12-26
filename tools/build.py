@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # Siteyi üretir: python3 tools/build.py   (metinler games.py ve legal.py içinde; üretilen .html dosyaları elle düzenlenmez)
-import os,shutil,html
+import os,shutil,html,json
 from games import G,MAIL,GROUP
 import legal
+from scenes import sahne
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); URL='https://devdadwith3.github.io'
 from PIL import Image
 def boy(n):
@@ -21,51 +22,49 @@ def yaz(yol,L,title,desc,body,img=None,noi=False,extra=''):
 </body></html>
 '''
     d=R+p; os.makedirs(d,exist_ok=True); open(d+'index.html','w',encoding='utf8').write(s)
-def top(L,ic=''): b='/tr/' if L else '/'; return f'<header class="w top"><a class="n" href="{b}">Dev.DadWith3</a>{ic}%DIL%</header>'
-def foot(L): return f'<footer><div class="w"><span>© 2026 Dev.DadWith3</span><a href="mailto:{MAIL}">{MAIL}</a></div></footer>'
-def durum(g,L): return T(L,'Closed test open','Kapalı test açık') if g['status']=='test' else T(L,'In development','Geliştiriliyor')
-def adim(g,L):
-    m=f'mailto:{MAIL}?subject='+(g['name']+' closed test').replace(' ','%20').replace('&','%26')
-    if g['status']!='test': return None
-    j=(T(L,f'Join the <a href="{GROUP}">tester group</a> with the Google account on your phone.',f'Telefonundaki Google hesabıyla <a href="{GROUP}">test grubuna</a> katıl.') if GROUP else
-       T(L,f'<a href="{m}">Email us</a> the Google address you use on your phone and we add you to the tester list.',f'Telefonunda kullandığın Google adresini <a href="{m}">bize yaz</a>, seni testçi listesine ekleyelim.'))
-    a=f'https://play.google.com/apps/testing/{g["pkg"]}'
-    return [j,T(L,f'Open the <a href="{a}">test page</a> on your phone and tap “Become a tester”.',f'<a href="{a}">Test sayfasını</a> telefonunda aç ve testçi olmayı kabul et.'),
-            T(L,'Install the game from Google Play, keep it for 14 days and tell us what you think from the feedback button.','Oyunu Google Play’den yükle, 14 gün boyunca silme ve geri bildirim düğmesinden ne düşündüğünü yaz.')]
+def top(L,ic=''): b='/tr/' if L else '/'; return f'<header class="top"><a class="n" href="{b}">Dev.DadWith3</a>{ic}%DIL%</header>'
+JS='<script src="/assets/matter.min.js"></script><script src="/assets/site.js"></script>'
+def foot(L): return f'''<footer class="alt"><div class="w"><nav class="so" aria-label="{T(L,'Follow','Takip et')}"><a href="https://www.instagram.com/dev_dadwith3/">Instagram</a><a href="https://www.tiktok.com/@dev.dadwith3">TikTok</a><a href="https://www.youtube.com/@dev.dadwith3">YouTube</a></nav><div class="ds"><span>© 2026 Dev.DadWith3</span><a href="mailto:{MAIL}">{MAIL}</a></div></div></footer>'''
+TEST=lambda g:f'https://play.google.com/apps/testing/{g["pkg"]}'
+def beta(L,g=None):
+    b='/tr/' if L else '/'; ac=[x for x in G if x['status']=='test']; o=g if g and g['status']=='test' else ac[0]
+    li=[T(L,f'Join the <a href="{GROUP}">tester group</a> with the Google account on your phone. One group covers every game.',f'Telefonundaki Google hesabıyla <a href="{GROUP}">test grubuna</a> katıl. Tek grup bütün oyunlar için geçerli.'),
+        T(L,f'Open the <a href="{TEST(o)}">{o["name"]} test page</a> with the same account and become a tester.',f'Aynı hesapla <a href="{TEST(o)}">{o["name"]} test sayfasını</a> aç ve testçi ol.'),
+        T(L,'Install it from Google Play, keep it for 14 days and tell us what broke.','Oyunu Google Play’den yükle, 14 gün silme ve neyin bozulduğunu bize yaz.')]
+    ls=''.join(f'<li><a href="{TEST(x) if x["status"]=="test" else b+x["id"]+"/"}">{html.escape(x["name"])}<span>{T(L,"test open","test açık") if x["status"]=="test" else T(L,"coming next","sırada")}</span></a></li>' for x in G)
+    return f'''<section class="beta alt" id="test"><div class="w"><h2>{T(L,'Join once, test every game','Bir kez katıl, her oyunu test et')}</h2><div class="iki"><div><ol class="ad3">{''.join(f'<li><span>{x}</span></li>' for x in li)}</ol><div class="go"><a class="btn" href="{GROUP}">{T(L,'Join the tester group','Test grubuna katıl')}</a></div></div><ul class="lst">{ls}</ul></div></div></section>'''
+OYUNCAK=[('mk-zeus',.46,0,'myth-kickers'),('fb-demlik',.25,0,'final-bid'),('bb-idle',.44,0,'brute-ball'),('sc-1',.3,0,'shinecatch'),('lb-deri',.21,0,'lost-and-balanced'),('mp-elif',.34,0,'maze-pals'),('top',.14,1,'mud-to-glory'),('pk-kaos',.44,0,'pocket-kick'),('bb-ball',.16,1,'brute-ball'),('sc-4',.2,0,'shinecatch'),('lb-valiz',.16,0,'lost-and-balanced'),('mp-can',.33,0,'maze-pals'),('fb-kedi',.26,0,'final-bid')]
 def ana(L):
-    b='/tr/' if L else '/'
-    li=''.join(f'''<li><a href="{b}{g['id']}/" style="--c:{g['c']};--on:{g['on']};--p:{g['pos']};--pm:{g['posm']}"><img src="/assets/img/{g['k']}-key.webp" alt="" {'' if i<4 else 'loading="lazy"'}><span class="lab"><span class="n">{html.escape(g['name'])}</span><small>{durum(g,L)}</small></span></a></li>\n''' for i,g in enumerate(G))
-    pk=G[0]
-    s=f'''{top(L,f'<a href="#test">{T(L,"Test a game","Oyun test et")}</a>')}
-<main><div class="w lead"><h1>{T(L,'Eight games, one developer','Sekiz oyun, tek geliştirici')}</h1><p>{T(L,'Street football gods, forgotten creatures, a very bad shelf. Pick one and look inside.','Sokak futbolu tanrıları, unutulan yaratıklar, çok kötü bir raf. Birini seç, içine bak.')}</p></div>
-<ul class="wall">{li}</ul>
-<section class="w two" id="test"><div><h2>{T(L,'Play before everyone else','Herkesten önce oyna')}</h2></div><div><p>{T(L,'Every game goes through a closed test on Google Play before release. Pocket Kick is open now, the others will follow one by one.','Her oyun yayından önce Google Play’de kapalı testten geçiyor. Pocket Kick şu an açık, ötekiler sırayla gelecek.')}</p><div class="go"><a class="btn" href="{b}pocket-kick/#test">{T(L,'Join the Pocket Kick test','Pocket Kick testine katıl')}</a></div></div></section>
-<section class="fol"><div class="w two"><h2>{T(L,'See what we are making','Neler yaptığımızı izle')}</h2><ul>
-<li><a href="https://www.instagram.com/dev_dadwith3/">Instagram<span>dev_dadwith3</span></a></li><li><a href="https://www.youtube.com/@dev.dadwith3">YouTube<span>dev.dadwith3</span></a></li><li><a href="https://www.tiktok.com/@dev.dadwith3">TikTok<span>dev.dadwith3</span></a></li></ul></div></section></main>
-{foot(L)}'''
-    yaz('/',L,'Dev.DadWith3 · '+T(L,'Mobile games','Mobil oyunlar'),T(L,'Eight mobile games made by one developer: Pocket Kick, Myth Kickers, Brute Ball, Shinecatch, Maze Pals, Last Bid, Mud to Glory and Lost & Balanced.','Tek geliştiriciden sekiz mobil oyun: Pocket Kick, Myth Kickers, Brute Ball, Shinecatch, Maze Pals, Last Bid, Mud to Glory ve Lost & Balanced.'),s)
+    b='/tr/' if L else '/'; ad={g['id']:g['name'] for g in G}
+    t=[]
+    for r,h,y,i in OYUNCAK:
+        with Image.open(f'{R}/assets/oyun/{r}.webp') as q: t.append(dict(r=r,h=h,y=y,o=round(q.width/q.height,3),n=ad[i],u='#'+i))
+    bt=lambda g:f'''<div class="go"><a class="btn sun" href="{b}{g['id']}/">{T(L,'See the game','Oyuna bak')}</a>{f'<a class="btn cam" href="#test">{T(L,"Test it now","Şimdi test et")}</a>' if g['status']=='test' else ''}</div>'''
+    s=f'''<main><section class="box" data-m="{html.escape(json.dumps(t,ensure_ascii=False),quote=True)}">{top(L,f'<a href="#test">{T(L,"Beta test","Beta testi")}</a>')}<h1>{T(L,'<span>Eight games.</span><span>Grab one.</span>','<span>Sekiz oyun.</span><span>Birini kap.</span>')}</h1><div class="stage"></div><a class="tag" hidden></a><div class="say">{T(L,'Drag them. Throw them.','Tut, sürükle, fırlat.')}</div></section>
+{chr(10).join(sahne(g,L,alt=bt(g)) for g in G)}
+{beta(L)}</main>
+{foot(L)}{JS}'''
+    yaz('/',L,'Dev.DadWith3 · '+T(L,'Mobile games you can play with right here','Burada oynayabileceğin mobil oyunlar'),T(L,'Eight mobile games by one developer. Throw a lightning bolt, scrub a teapot, balance the bags, then join the beta test.','Tek geliştiriciden sekiz mobil oyun. Yıldırım at, demlik ov, bavulları dengele, sonra beta testine katıl.'),s)
 def oyun(g,L):
-    n=html.escape(g['name']); st=adim(g,L); X=lambda t:t[L]
-    cta=f'<a class="btn" href="#test">{T(L,"Join the closed test","Kapalı teste katıl")}</a>' if st else f'<a class="btn" href="{"/tr" if L else ""}/#test">{T(L,"See what you can test now","Şu an test edilebilenler")}</a>'
-    fe=''.join(f'<div><h3>{X(f)[0]}</h3><p>{X(f)[1]}</p></div>' for f in g['fe'])
+    n=html.escape(g['name']); X=lambda t:t[L]; b='/tr/' if L else '/'; ac=g['status']=='test'
+    cta=f'<div class="go"><a class="btn sun" href="#test">{T(L,"Join the beta test","Beta testine katıl")}</a></div>'
+    fe=''.join(f'<div><h2>{X(f)[0]}</h2><p>{X(f)[1]}</p></div>' for f in g['fe'])
     def im(s): w,h=boy(s); return f'<img src="/assets/img/{s}.webp" width="{w}" height="{h}" alt="{n}, {T(L,"game screen","oyun ekranı")}" loading="lazy">'
     vid=f'<video src="/assets/{g["video"]}-{T(L,"en","tr")}.mp4" poster="/assets/img/pk-poster-{T(L,"en","tr")}.webp" width="608" height="1080" controls playsinline preload="none"></video>' if g.get('video') else ''
     lg=f'<a href="privacy/">{T(L,"Privacy Policy","Gizlilik Politikası")}</a><a href="terms/">{T(L,"Terms of Service","Hizmet Şartları")}</a>'+(f'<a href="delete/">{T(L,"Delete account and data","Hesap ve veri silme")}</a>' if legal.silme(g,L) else '')
-    test=f'<section class="w two" id="test"><h2>{T(L,"How to join the test","Teste nasıl katılırsın")}</h2><ol class="st">'+''.join(f'<li><span>{x}</span></li>' for x in st)+'</ol></section>' if st else '<div style="height:clamp(28px,4vw,56px)"></div>'
-    s=f'''<div class="hero" style="--c:{g['c']};--on:{g['on']}">{top(L)}
-<div class="w g"><div class="t"><span class="stt">{durum(g,L)}</span><h1>{n}</h1><p>{X(g['line'])}. {X(g['text'])}</p><div class="go">{cta}</div></div><div class="art" style="--p:{g['pos']}"><img src="/assets/img/{g['k']}-key.webp" alt=""></div></div></div>
-<main><section class="w fe">{fe}</section>
+    s=f'''<main><div style="position:relative">{top(L,f'<a href="{b}">{T(L,"All games","Bütün oyunlar")}</a>').replace('class="top"','class="top" style="color:#fff;text-shadow:0 1px 4px #000a"')}{sahne(g,L,True,'h1',cta)}</div>
+<div class="pg alt" style="--c:{g['c']};--on:{g['on']}"><section class="w fe">{fe}</section>
 <div class="sh{' wide' if g.get('wide') else ''}" tabindex="0" role="region" aria-label="{T(L,'Game screens','Oyun ekranları')}">{vid}{''.join(im(x) for x in g['shots'])}</div>
-{test}<nav class="w lg" aria-label="{T(L,'Legal','Yasal')}">{lg}</nav></main>
-{foot(L)}'''
-    s=s.replace('?. ','? ')
-    y=f'/{g["id"]}/'; yaz(y,L,g['name']+' · Dev.DadWith3',X(g['line']),s,f'img/{g["k"]}-key.webp')
+<nav class="w lg" aria-label="{T(L,'Legal','Yasal')}">{lg}</nav></div>
+{beta(L,g)}</main>
+{foot(L)}<script src="/assets/site.js"></script>'''
+    y=f'/{g["id"]}/'; yaz(y,L,g['name']+' · Dev.DadWith3',X(g['line'])+' '+X(g['text']),s)
     ad={'privacy':(legal.gizlilik,('Privacy Policy','Gizlilik Politikası')),'terms':(legal.sartlar,('Terms of Service','Hizmet Şartları')),'delete':(legal.silme,('Account and data deletion','Hesap ve veri silme'))}
     for k,(f,t) in ad.items():
         m=f(g,L)
         if not m: continue
         m=m.replace('Lost & Balanced','Lost &amp; Balanced')
-        yaz(y+k+'/',L,f'{g["name"]} · {t[L]}',f'{g["name"]}: {t[L]}',f'<div class="bar" style="--c:{g["c"]};--on:{g["on"]}">{top(L,f"""<a href="../">{n}</a>""")}</div><main class="w doc">{m}</main>{foot(L)}')
+        yaz(y+k+'/',L,f'{g["name"]} · {t[L]}',f'{g["name"]}: {t[L]}',f'<div class="yas"><div style="--c:{g["c"]};--on:{g["on"]}">{top(L,f"""<a href="../">{n}</a>""")}</div><main class="w doc">{m}</main></div>{foot(L)}')
 for g in G:
     for q in ('','tr/'): shutil.rmtree(f'{R}/{q}{g["id"]}',ignore_errors=True)
 for L in (0,1):
