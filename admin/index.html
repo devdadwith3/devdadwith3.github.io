@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Yönetim · Dev.DadWith3</title><link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css">
+<style>
+[hidden]{display:none!important}.gi{padding-block:clamp(40px,14vh,150px)}.gi h1,.pa h1{font-size:clamp(46px,7vw,76px)}.gi p{margin:14px 0 24px}button.btn{font:700 17px Rubik;border:0;cursor:pointer}
+#err{color:#b3151f;font-weight:600;overflow-wrap:anywhere}
+.pa{padding-block:14px 60px}.pa ul{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.pa li>a,.pa li.b{display:grid;grid-template-columns:76px 1fr;gap:0 16px;align-items:center;background:var(--card);border-radius:16px;overflow:hidden;text-decoration:none;min-height:76px}
+.pa img{width:76px;height:76px;object-fit:cover;grid-row:1/3}.pa b{align-self:end;font-size:18px}.pa span{align-self:start;font-size:15px;color:var(--soft)}
+.pa li>a:hover{box-shadow:inset 0 0 0 3px var(--ink)}.pa .b img{filter:grayscale(1);opacity:.55}.pa .b b{color:var(--soft)}
+</style></head><body>
+<header class="w top"><a class="n" href="/tr/">Dev.DadWith3</a><span id="kim" style="overflow-wrap:anywhere"></span><button class="btn alt" id="cik" hidden style="min-height:42px;padding:6px 16px">Çıkış</button></header>
+<main class="w"><p id="yuk" class="gi">Yükleniyor…</p>
+<section id="gir" class="gi" hidden><h1>Yönetim</h1><p>Yönetici Google hesabınla giriş yap.</p><button class="btn" id="gb">Google ile giriş</button><p id="err" role="alert"></p></section>
+<section id="pan" class="pa" hidden><h1>Oyun panelleri</h1><ul>
+<li><a href="/admin/pocket-kick/"><img src="/assets/img/pk-key.webp" alt="" style="object-position:38% 30%"><b>Pocket Kick</b><span>Paneli aç</span></a></li>
+<li class="b"><img src="/assets/img/mk-key.webp" alt="" style="object-position:50% 42%"><b>Myth Kickers</b><span>Kurulum bekliyor</span></li>
+<li class="b"><img src="/assets/img/bb-key.webp" alt="" style="object-position:38% 50%"><b>Brute Ball</b><span>Kurulum bekliyor</span></li>
+<li class="b"><img src="/assets/img/sc-key.webp" alt="" style="object-position:38% 50%"><b>Shinecatch</b><span>Kurulum bekliyor</span></li>
+<li class="b"><img src="/assets/img/mp-key.webp" alt="" style="object-position:46% 50%"><b>Maze Pals</b><span>Kurulum bekliyor</span></li>
+<li class="b"><img src="/assets/img/fb-key.webp" alt="" style="object-position:45% 60%"><b>Last Bid</b><span>Kurulum bekliyor</span></li>
+<li class="b"><img src="/assets/img/mg-key.webp" alt="" style="object-position:45% 50%"><b>Mud to Glory</b><span>Kurulum bekliyor</span></li>
+<li class="b"><img src="/assets/img/lb-key.webp" alt="" style="object-position:60% 45%"><b>Lost &amp; Balanced</b><span>Kurulum bekliyor</span></li>
+</ul></section></main>
+<script type="module">
+// Giriş Pocket Kick projesinden yapılır. Asıl koruma her oyunun Firestore kurallarındadır.
+const $=i=>document.getElementById(i), goster=i=>['yuk','gir','pan'].forEach(x=>$(x).hidden=x!==i);
+try{
+ const B='https://www.gstatic.com/firebasejs/10.12.2/';
+ const [A,U,F]=await Promise.all(['app','auth','firestore'].map(x=>import(B+'firebase-'+x+'.js')));
+ const app=A.initializeApp({"apiKey": "AIzaSyDYZYLz_-mp2qaGsuFvGpj029-5Mg70c2o", "authDomain": "pocket-kick-9068b.firebaseapp.com", "projectId": "pocket-kick-9068b", "storageBucket": "pocket-kick-9068b.firebasestorage.app", "messagingSenderId": "928412698511", "appId": "1:928412698511:web:1f2c30a9848f95d11aedfa", "measurementId": "G-7NVL24R761"}), auth=U.getAuth(app), db=F.getFirestore(app);
+ $('gb').onclick=async()=>{ $('err').textContent=''; try{ await U.signInWithPopup(auth,new U.GoogleAuthProvider()); }catch(e){ $('err').textContent=e.code==='auth/unauthorized-domain'?'Bu adres Firebase\'de izinli değil. Authentication → Settings → Authorized domains listesine devdadwith3.github.io ekle.':e.message; } };
+ $('cik').onclick=()=>U.signOut(auth);
+ U.onAuthStateChanged(auth,async u=>{
+  const g=u&&!u.isAnonymous; $('cik').hidden=!g; $('kim').textContent=g?u.email:'';
+  if(!g) return goster('gir');
+  let ok=false, hata=''; try{ ok=(await F.getDoc(F.doc(db,'admins',u.uid))).exists(); }catch(e){ hata=e.message; }
+  if(ok) return goster('pan');
+  goster('gir'); $('err').textContent=hata||('Bu hesap yönetici değil. Firestore\'da admins koleksiyonuna şu kimlikle boş bir belge ekle: '+u.uid);
+ });
+}catch(e){ goster('gir'); $('err').textContent='Firebase yüklenemedi: '+e.message; }
+</script></body></html>
