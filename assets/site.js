@@ -11,6 +11,9 @@ const kapla=(g,i,w,h)=>{const k=Math.max(w/i.naturalWidth,h/i.naturalHeight),a=i
 const hazir=i=>i.complete&&i.naturalWidth?Promise.resolve():new Promise(r=>{i.addEventListener('load',r,{once:true})});
 const yer=(s,e)=>{const r=s.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 const yaz=(s,t)=>{let y=s.querySelector('.yz');if(!y)y=el('div','yz',s);y.textContent=t;y.style.fontSize=t.length>9&&!t.includes(' ')?`min(${105/t.length}vw,150px)`:'';y.classList.remove('on');void y.offsetWidth;y.classList.add('on')};
+// telefonda: hızlı dikey kaydırma sayfayı kaydırır; yana çekme ya da kısa basılı tutma nesneyi tutar
+const kaydir=(e,tuttu,birak)=>{let b=null;e.addEventListener('touchstart',v=>{const t=v.touches[0];b={x:t.clientX,y:t.clientY,t:performance.now(),k:null}},{passive:true});
+ e.addEventListener('touchmove',v=>{if(!b)return;if(b.k==null){const t=v.touches[0],dx=Math.abs(t.clientX-b.x),dy=Math.abs(t.clientY-b.y);b.k=tuttu()&&(dx>dy||performance.now()-b.t>170);if(!b.k)birak()}if(b.k&&v.cancelable)v.preventDefault()},{passive:false})};
 // parçacıklar
 const efekt=s=>{const T=tuval(s,'fx'),P=[];const o={T,P,ek:null,
  at(x,y,n,renk,{v=300,g=600,r=[3,8],o:om=[.5,1.1],yon=null,sek='o'}={}){if(calm)n=Math.min(n,10);for(let i=0;i<n&&P.length<420;i++){const a=yon==null?R(0,6.28):yon+R(-.6,.6),h=R(.25,1)*v;P.push({x,y,vx:Math.cos(a)*h,vy:Math.sin(a)*h,g,r:R(...r),c:sec(renk),t:0,o:R(...om),s:sek,a:R(0,6),va:R(-9,9)})}},
@@ -47,12 +50,12 @@ mk(s,M){const F=efekt(s),dev=s.querySelector('.dev'),B=[...s.querySelectorAll('.
   for(let i=S.length;i--;){const q=S[i];q.t+=dt;if(q.t>.34){S.splice(i,1);continue}const a=1-q.t/.34;g.globalAlpha=a;g.lineJoin='round';const c=(L,w,r)=>{g.strokeStyle=r;g.lineWidth=w;g.beginPath();L.forEach(p=>g.lineTo(...p));g.stroke()};c(q.ana,22,'#6fd0ff44');q.dal.forEach(L=>c(L,3,'#bfeeff'));c(q.ana,8,'#aee8ff');c(q.ana,3.5,'#fff');g.globalAlpha=1}
   for(let i=D.length;i--;){const q=D[i];q.t+=dt;if(q.t<0)continue;if(q.t>.7){D.splice(i,1);continue}const k=q.t/.7;g.globalAlpha=1-k;g.strokeStyle=q.c;g.lineWidth=16*(1-k)+2;g.beginPath();g.ellipse(q.x,q.y,k*330,k*(q.s?330:110),0,0,7);g.stroke();g.globalAlpha=1}};
  izle(s,dt=>{F.kare(dt);if((oto-=dt)<0&&!calm){oto=dok?R(5,9):R(1.8,3);if(kim==='zeus'){simsek(F.T.w*R(.1,.9),F.T.h*R(.2,.45));parla()}}});
- s.querySelector('.hit').addEventListener('pointerdown',e=>{dok=true;guc(...yer(s,e))});
+ s.querySelector('.hit').addEventListener('click',e=>{dok=true;guc(...yer(s,e))});
  B.forEach(b=>b.addEventListener('click',()=>{kim=b.dataset.k;B.forEach(q=>q.setAttribute('aria-pressed',q===b));dev.src=`/assets/oyun/mk-${kim}.webp`;s.style.setProperty('--p',G[kim][0]);dev.animate([{transform:'translateX(-50%) translateY(60px) scale(.94)',opacity:0},{transform:'translateX(-50%)',opacity:1}],{duration:calm?1:300,easing:'cubic-bezier(.2,1.5,.4,1)'});guc(F.T.w*(innerWidth>860?.56:.5),F.T.h*.62)}))},
 
 bb(s,M){const F=efekt(s),A=s.querySelector('.adm'),u=s.querySelector('.can u'),P=['gut','stag','stag2','fly'];['roar','lie',...P].forEach(n=>{new Image().src=`/assets/oyun/bb-${n}.webp`});let can=100,z=0,yat=false,son='';const poz=n=>A.src=`/assets/oyun/bb-${n}.webp`;
  izle(s,dt=>F.kare(dt));
- s.querySelector('.hit').addEventListener('pointerdown',e=>{if(yat)return;const[x,y]=yer(s,e),r=A.getBoundingClientRect(),q=s.getBoundingClientRect();if(Math.abs(x-(r.left-q.left+r.width/2))>r.width*.36||y<r.top-q.top){F.at(x,y,8,['#ffffffaa'],{v:160});return}
+ s.querySelector('.hit').addEventListener('click',e=>{if(yat)return;const[x,y]=yer(s,e),r=A.getBoundingClientRect(),q=s.getBoundingClientRect();if(Math.abs(x-(r.left-q.left+r.width/2))>r.width*.36||y<r.top-q.top){F.at(x,y,8,['#ffffffaa'],{v:160});return}
   clearTimeout(z);const sol=x<r.left-q.left+r.width/2;can=Math.max(0,can-R(9,14));u.style.width=can+'%';let n;do n=sec(P);while(n===son);son=n;poz(n);A.style.setProperty('--vx',(sol?34:-34)+'px');A.style.setProperty('--vr',(sol?7:-7)+'deg');A.classList.remove('nef','vur');void A.offsetWidth;A.classList.add('vur');
   F.at(x,y,22,['#ffd21e','#fff','#ff7a1e'],{v:620,g:300,sek:'y',r:[6,20],o:[.25,.6]});sars(s);const w=el('div','pow',s);w.textContent=sec(M.v);w.style.cssText=`left:${cl(x,70,q.width-70)}px;top:${y-20}px;--r:${R(-14,14)}deg`;setTimeout(()=>w.remove(),700);
   if(can<=0){yat=true;poz('lie');A.classList.remove('vur');yaz(s,'K.O.!');F.at(r.left-q.left+r.width/2,r.bottom-q.top-40,50,['#cfc4b8aa','#a89c90aa'],{v:420,g:-40,sek:'d',r:[10,26]});F.konfeti();sars(s);setTimeout(()=>{poz('roar');can=100;u.style.width='100%';sars(s);yaz(s,M.geri);z=setTimeout(()=>{poz('idle');A.classList.add('nef')},1200);yat=false},2300)}
@@ -78,8 +81,9 @@ async fb(s,M){const F=efekt(s),kir=s.querySelector('.kir img'),T=tuval(s,'kat',1
    for(let j=0;j<HC*HC;j++){const u=(j%HC+.5)/HC*2-1,v=((j/HC|0)+.5)/HC*2-1;if(u*u+v*v<.62&&Math.hypot(a+w*(u+1)/2-px,b+h*(v+1)/2-py)<r*.8)ka.add(j)}}
   son=[x,y];if(d>3)F.at(x,y,3,['#8a5a2a','#6b4218','#b98448'],{v:260,g:900,r:[2,7]});const o=ka.size/N;hed=12+4800*Math.pow(o,1.7);if(o>.86){bit=true;hed=4820;T.cv.animate([{opacity:1},{opacity:0}],{duration:500,fill:'forwards'});yaz(s,M.s);alt.textContent=M.n;ip.textContent=M.t;s.classList.remove('oynadi');setTimeout(()=>s.classList.remove('oynadi'),600);F.konfeti();F.at(a+w/2,b+h/2,70,['#fff','#ffe9a0','#7cf0a4'],{v:640,g:0,sek:'y',r:[6,22]});sars(s)}};
  const kn=e=>{const q=yer(s,e);fir.style.left=q[0]+'px';fir.style.top=q[1]+'px';return q};
- kap.addEventListener('pointerdown',e=>{dok=true;kap.setPointerCapture(e.pointerId);if(bit){bit=false;T.cv.getAnimations().forEach(a=>a.cancel());ciz();para=hed=12;ip.textContent=M.i;alt.textContent=M.a;return}son=null;ov(...kn(e))});
- kap.addEventListener('pointermove',e=>{dok=true;const q=kn(e);if(e.pointerType==='mouse'||e.buttons)ov(...q)});kap.addEventListener('pointerleave',()=>son=null);
+ let ov1=false;kaydir(kap,()=>!bit,()=>{ov1=false;son=null});kap.addEventListener('pointercancel',()=>{ov1=false;son=null});kap.addEventListener('click',()=>{if(bit){bit=false;T.cv.getAnimations().forEach(a=>a.cancel());ciz();para=hed=12;ip.textContent=M.i;alt.textContent=M.a}});
+ kap.addEventListener('pointerdown',e=>{dok=true;ov1=true;son=null;kap.setPointerCapture(e.pointerId);const q=kn(e);if(e.pointerType==='mouse')ov(...q)});
+ kap.addEventListener('pointermove',e=>{dok=true;const q=kn(e);if(e.pointerType==='mouse'||ov1)ov(...q)});kap.addEventListener('pointerleave',()=>son=null);
  izle(s,(dt,t)=>{para+=(hed-para)*Math.min(1,dt*7);tk.textContent='$'+Math.round(para).toLocaleString('en-US');if(!dok&&!calm){const[a,b,w,h]=kap._,x=a+w*(.62+.16*Math.sin(t*5)),y=b+h*(.42+.1*Math.sin(t*1.3));fir.style.left=x+'px';fir.style.top=y+'px';if(ka.size/N<.2)ov(x,y)}if(bit&&Math.random()<.2){const[a,b,w,h]=kap._;F.at(a+w*R(.2,.8),b+h*R(.15,.8),1,['#fff','#ffe9a0'],{v:10,g:0,sek:'y',r:[8,20],o:[.4,.8]})}F.kare(dt)})},
 
 mg(s,M){const F=efekt(s),I=[...s.querySelectorAll('.st')],r=s.querySelector('input'),o=s.querySelector('output'),C=tuval(s,'camur',.6);let lv=0,ilk=true;
@@ -120,9 +124,7 @@ const kutu=k=>{const{Engine,Bodies,Body,Composite}=Matter,T=JSON.parse(k.dataset
  new ResizeObserver(()=>{if(k.clientWidth!==W||Math.abs(k.clientHeight-H)>90)boy()}).observe(k);
  const bul=(x,y)=>{let e=null,mn=1e9;for(const o of O){const p=o.b.position,a=-o.b.angle,dx=x-p.x,dy=y-p.y,u=dx*Math.cos(a)-dy*Math.sin(a),v=dx*Math.sin(a)+dy*Math.cos(a);if(Math.abs(u)<o.w*.46&&Math.abs(v)<o.h*.5){const d=Math.hypot(u/o.w,v/o.h);if(d<mn){mn=d;e=o}}}return e};
  let ux=0,uy=0,sx,sy;const goster=o=>{tag.hidden=false;tag.textContent=o.t.n+' →';tag.href=o.t.u;tag._=o;tag.classList.add('on');clearTimeout(zt);zt=setTimeout(()=>{tag.classList.remove('on')},4200)};
- // telefonda: hızlı dikey kaydırma sayfayı kaydırır, yana çekme ya da kısa basılı tutma oyuncağı tutar
- let tb=null;sh.addEventListener('touchstart',e=>{const t=e.touches[0];tb={x:t.clientX,y:t.clientY,t:performance.now(),k:null}},{passive:true});
- sh.addEventListener('touchmove',e=>{if(!tb)return;if(tb.k==null){const t=e.touches[0],dx=Math.abs(t.clientX-tb.x),dy=Math.abs(t.clientY-tb.y);tb.k=!!tut&&(dx>dy||performance.now()-tb.t>170);if(!tb.k)birak()}if(tb.k&&e.cancelable)e.preventDefault()},{passive:false});
+ kaydir(sh,()=>!!tut,()=>birak());
  sh.addEventListener('pointerdown',e=>{const q=yer(k,e),o=bul(...q);if(!o)return;sh.setPointerCapture(e.pointerId);const p=o.b.position,a=-o.b.angle,dx=q[0]-p.x,dy=q[1]-p.y;tut={o,rx:dx*Math.cos(a)-dy*Math.sin(a),ry:dx*Math.sin(a)+dy*Math.cos(a)};[ux,uy]=q;[sx,sy]=q;sh.classList.add('tut');goster(o)});
  sh.addEventListener('pointermove',e=>{const q=yer(k,e);if(tut)[ux,uy]=q;else if(e.pointerType==='mouse'){const o=bul(...q);sh.style.cursor=o?'grab':'default'}});
  const birak=()=>{tut=null;sh.classList.remove('tut')};sh.addEventListener('pointerup',birak);sh.addEventListener('pointercancel',birak);
@@ -130,10 +132,19 @@ const kutu=k=>{const{Engine,Bodies,Body,Composite}=Matter,T=JSON.parse(k.dataset
   for(const o of O){const p=o.b.position;o.e.style.transform=`translate(${p.x-o.w/2}px,${p.y-o.h/2}px) rotate(${o.b.angle}rad)`}if(tag._){const o=tag._,p=o.b.position,yz=tag.offsetWidth/2+10;tag.style.left=cl(p.x,yz,W-yz)+'px';tag.style.top=Math.max(130,p.y-Math.max(o.w,o.h)*.42)+'px'}});
  if(calm)for(let i=0;i<300;i++)Engine.update(E,16)};
 
+// kaydırırken ya da sürüklerken parmağın altındaki düğme ve sahne tetiklenmez
+{let b=null;addEventListener('pointerdown',e=>{b={x:e.clientX,y:e.clientY,s:scrollY}},true);addEventListener('pointerup',e=>{if(b)b.d=Math.hypot(e.clientX-b.x,e.clientY-b.y)},true);
+addEventListener('click',e=>{if(b&&e.detail&&e.target.closest&&e.target.closest('.sc')&&(b.d>8||Math.abs(scrollY-b.s)>3)){e.preventDefault();e.stopImmediatePropagation()}},true)}
+// sayfa boşta kalınca biraz yukarı süzülüp alttakini gösterir, sonra yerine oturur
+if(!calm){const Y=[...document.querySelectorAll('.box,.sc')].map(e=>{const t=e.classList.contains('tek'),q=t?e.parentElement:e;return{e,n:q.nextElementSibling,a:t||e.classList.contains('box')?[q,q.nextElementSibling]:[q.nextElementSibling],k:0}}).filter(o=>o.n);
+ let bos=performance.now(),bekle=1900;const dok=()=>{bos=performance.now();bekle=2600};for(const o of['scroll','pointerdown','pointermove','touchmove','keydown','input'])addEventListener(o,dok,{passive:true,capture:true});
+ const z=setInterval(()=>{if(!Y.length||!Y[0].e.isConnected)return clearInterval(z);if(document.hidden||performance.now()-bos<bekle)return;
+  const o=Y.findLast(o=>Math.abs(o.e.getBoundingClientRect().top)<3);if(!o||o.k>2)return;const h=innerHeight,t=o.n.getBoundingClientRect().top;if(t<h*.7)return;o.k++;bos=performance.now();bekle=5200;
+  const d=Math.min(h*.5,Math.max(0,t-h)+h*.15);for(const e of o.a)e.animate([{transform:'none',easing:'cubic-bezier(.3,0,.2,1)'},{transform:`translateY(${-d}px)`,offset:.36,easing:'cubic-bezier(.5,0,.6,1)'},{transform:'none',offset:.62,easing:'cubic-bezier(.2,.6,.4,1)'},{transform:`translateY(${-d*.35}px)`,offset:.78,easing:'cubic-bezier(.6,0,.8,.5)'},{transform:'none'}],{duration:1700})},250)}
 document.querySelectorAll('.box').forEach(kutu);
 // üstü tamamen kapanan kart gizlenir ve durur: arkadan görünmez, telefonu yormaz
 const S=[...document.querySelectorAll('.sc:not(.tek)')];if(S.length){let b=0;const o=()=>{b=0;for(const s of S)s.classList.toggle('ortu',s.nextElementSibling.offsetParent!==null&&s.nextElementSibling.getBoundingClientRect().top<1)};addEventListener('scroll',()=>{b=b||requestAnimationFrame(o)},{passive:true});addEventListener('resize',o);o()}
 // sahne yaklaşınca kurulur
-const kur=new IntersectionObserver(L=>L.forEach(e=>{if(!e.isIntersecting)return;kur.unobserve(e.target);const s=e.target;SAHNE[s.dataset.s](s,JSON.parse(s.dataset.m||'{}'));for(const o of['pointerdown','input'])s.addEventListener(o,q=>{if(!q.target.closest('.pn'))setTimeout(()=>s.classList.add('oynadi'),500)},{once:true})}),{rootMargin:'120% 0px'});
+const kur=new IntersectionObserver(L=>L.forEach(e=>{if(!e.isIntersecting)return;kur.unobserve(e.target);const s=e.target;SAHNE[s.dataset.s](s,JSON.parse(s.dataset.m||'{}'));for(const o of['click','input'])s.addEventListener(o,q=>{if(!q.target.closest('.pn'))setTimeout(()=>s.classList.add('oynadi'),500)},{once:true})}),{rootMargin:'120% 0px'});
 document.querySelectorAll('.sc').forEach(s=>kur.observe(s));
 }
