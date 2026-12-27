@@ -22,7 +22,6 @@ def var(i,k): return k in F[i].split()
 def gizlilik(g,L):
     i,n=g['id'],g['name']
     if i=='pocket-kick': return ek(tarih(sec('pocket-kick-privacy.html',L,n),L),L)
-    if i=='myth-kickers': return ek(taslak(tarih(sec('pocket-kick-privacy.html',L,n,'Pocket Kick'),L),L,n),L)
     if i=='brute-ball': return ek(tarih(sec('brute-ball-privacy.html',L,n),L),L)
     if i=='lost-and-balanced': return ek(tarih(sec('lost-and-balanced-privacy.html',L,n),L),L)
     if i=='shinecatch': return ek(tarih(sec('shinecatch-privacy.html',L,n),L),L)
@@ -56,7 +55,6 @@ def gizlilik(g,L):
 def sartlar(g,L):
     i,n=g['id'],g['name']
     if i=='pocket-kick': return sec('pocket-kick-terms.html',L,n)
-    if i=='myth-kickers': return taslak(tarih(sec('pocket-kick-terms.html',L,n,'Pocket Kick'),L),L,n)
     hes=i in F and var(i,'hesap'); coc=i=='maze-pals'; bb=i=='brute-ball'; o=[]; no=[0]
     def b(et,tt,e,t): no[0]+=1; o.append(f'<h2>{no[0]}. {(et,tt)[L]}</h2>\n<p>{(e,t)[L]}</p>')
     b('Licence','Kullanım hakkı',"You may play the game for personal, non-commercial use. The game's code, art, sounds, name and logo belong to us or our licensors. You may not copy, sell, modify or redistribute them.",'Oyunu kişisel ve ticari olmayan amaçla oynayabilirsin. Oyunun kodu, görselleri, sesleri, adı ve logosu bize ya da lisans verenlerimize aittir. Bunları kopyalayamaz, satamaz, değiştirip dağıtamazsın.')
