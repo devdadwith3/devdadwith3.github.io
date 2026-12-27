@@ -24,6 +24,7 @@ def gizlilik(g,L):
     if i=='pocket-kick': return ek(tarih(sec('pocket-kick-privacy.html',L,n),L),L)
     if i=='myth-kickers': return ek(taslak(tarih(sec('pocket-kick-privacy.html',L,n,'Pocket Kick'),L),L,n),L)
     if i=='brute-ball': return ek(tarih(sec('brute-ball-privacy.html',L,n),L),L)
+    if i=='lost-and-balanced': return ek(tarih(sec('lost-and-balanced-privacy.html',L,n),L),L)
     h=lambda e,t:f'<h2>{(e,t)[L]}</h2>'; p=lambda e,t:f'<p>{(e,t)[L]}</p>'; li=[]
     a=lambda e,t:li.append(f'<li>{(e,t)[L]}</li>')
     o=[f'<h1>{n} '+('Privacy Policy','Gizlilik Politikası')[L]+'</h1>',f'<p class="m">{("Last updated","Son güncelleme")[L]}: {DATE[L]}</p>',f'<p class="draft">{DRAFT[L].format(n=n)}</p>',
@@ -57,14 +58,15 @@ def sartlar(g,L):
     if coc: b('Parents','Ebeveynler','If you are under 18, a parent or guardian must agree to these terms and approve purchases.','18 yaşından küçüksen bu şartları ebeveynin ya da velin kabul etmeli, satın almaları o onaylamalıdır.')
     if hes: b('Account','Hesap','Signing in with Google is optional. Without it your progress stays only on your device and can be lost if you change or reset it.','Google ile giriş isteğe bağlıdır. Giriş yapmazsan ilerlemen yalnız cihazında durur; cihazını değiştirir ya da sıfırlarsan kaybolabilir.')
     else: b('Your save','Kaydın','Your progress is stored on your device. If you uninstall the game or change devices it can be lost unless a Google backup exists.'+(' Earned cosmetics are part of this save.' if coc else ''),'İlerlemen cihazında saklanır. Oyunu kaldırır ya da cihaz değiştirirsen, Google yedeğin yoksa kaybolabilir.'+(' Kazanılan süsler de bu kaydın parçasıdır.' if coc else ''))
-    if bb: b('Test version','Test sürümü','In the closed test ads and purchases are simulated and nothing is charged. Progress will be reset at launch.','Kapalı testte reklamlar ve satın almalar denemedir, para alınmaz. Oyun yayına çıkınca ilerleme sıfırlanır.')
+    if i=='lost-and-balanced': b('Test version','Test sürümü','The closed test version has no ads and no purchases. Gold is earned in the game and has no real-world value.','Kapalı test sürümünde reklam ve satın alma yoktur. Altın oyunda kazanılır, gerçek para değeri taşımaz.')
+    elif bb: b('Test version','Test sürümü','In the closed test ads and purchases are simulated and nothing is charged. Progress will be reset at launch.','Kapalı testte reklamlar ve satın almalar denemedir, para alınmaz. Oyun yayına çıkınca ilerleme sıfırlanır.')
     else:
         b('Purchases','Satın almalar',"Purchases are made through Google Play and its terms and refund rules apply. Permanent products can be restored with the same Google Play account. Consumed items cannot. Your legal consumer rights are not affected.",'Satın almalar Google Play üzerinden yapılır, Google Play\'in koşulları ve iade kuralları geçerlidir. Kalıcı ürünler aynı Google Play hesabıyla geri yüklenebilir, tüketilen ürünler yüklenemez. Yasal tüketici hakların etkilenmez.')
         b('Ads','Reklamlar','Rewarded ads are optional. The reward is given when the ad is completed.','Ödüllü reklamlar isteğe bağlıdır. Ödül, reklam tamamlanınca verilir.')
     b('Fair play','Adil oyun','Do not cheat, use modified versions or try to disrupt the game for others.','Hile yapma, değiştirilmiş sürüm kullanma, oyunu başkaları için bozmaya çalışma.')
     b('Changes and liability','Değişiklikler ve sorumluluk','We may update the game or end it with prior notice. It is provided "as is". To the extent the law allows, we are not liable for indirect damages or lost progress.','Oyunu güncelleyebilir ya da önceden duyurarak sonlandırabiliriz. Oyun "olduğu gibi" sunulur. Yasaların izin verdiği ölçüde, dolaylı zararlardan ve ilerleme kaybından sorumlu değiliz.')
     b('Privacy and contact','Gizlilik ve iletişim',f'See the <a href="../privacy/">Privacy Policy</a>. These terms are governed by the laws of the Republic of Türkiye. Questions: <b>{M}</b>',f'Bkz. <a href="../privacy/">Gizlilik Politikası</a>. Bu şartlar Türkiye Cumhuriyeti yasalarına tabidir. Sorular: <b>{M}</b>')
-    return f'<h1>{n} '+('Terms of Service','Hizmet Şartları')[L]+f'</h1>\n<p class="m">{("Last updated","Son güncelleme")[L]}: {DATE[L]}</p>\n<p class="draft">{DRAFT[L].format(n=n)}</p>\n<p>'+(f'By downloading or playing {n} you agree to these terms.',f'{n} oyununu indirerek ya da oynayarak bu şartları kabul etmiş olursun.')[L]+'</p>\n'+'\n'.join(o)
+    return f'<h1>{n} '+('Terms of Service','Hizmet Şartları')[L]+f'</h1>\n<p class="m">{("Last updated","Son güncelleme")[L]}: {DATE[L]}</p>\n'+('' if i in('brute-ball','lost-and-balanced') else f'<p class="draft">{DRAFT[L].format(n=n)}</p>\n')+'<p>'+(f'By downloading or playing {n} you agree to these terms.',f'{n} oyununu indirerek ya da oynayarak bu şartları kabul etmiş olursun.')[L]+'</p>\n'+'\n'.join(o)
 def silme(g,L):
     i,n=g['id'],g['name']
     if i=='pocket-kick': return sec('pocket-kick-delete.html',L,n)
