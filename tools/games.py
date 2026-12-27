@@ -1,7 +1,7 @@
 # Oyun bilgileri. Değiştirince: python3 tools/build.py
 # Bir oyunun testi açılınca status='test' yap ve pkg'ye paket adını yaz; gerisi kendiliğinden gelir.
 MAIL='dev.dadwith3@gmail.com'
-GROUP='https://groups.google.com/g/pocketkick-test'   # bütün oyunların tek test grubu
+GROUP='https://groups.google.com/g/dev_dadwith3'   # bütün oyunların tek test grubu
 G=[
 dict(id='pocket-kick',name='Pocket Kick',k='pk',c='#ffc81f',on='#1d1440',status='test',pkg='com.pocketkick.game',
  line=('No-rules street football with lightning shots','Yıldırım şutlu, kuralsız sokak futbolu'),
