@@ -23,8 +23,8 @@ def sahne(g,L,tek=False,baslik='h2',alt=''):
         kat=pic('sc-renk')+pic('sc-gri','bg gri')+''.join(f'<img class="yr" src="{A}{n}.webp" alt="" draggable="false" style="{v}"><span class="isim" style="{v}">{a}</span>' for n,a,v in ((n,a,f'--x:{x}%;--y:{y}%;--mx:{p}%;--my:{q}%') for n,a,x,y,p,q in Y)); son=f'<div class="sayi">{M["s"].replace("#","0")}</div>'
     if k=='mp':
         D=[('Toy Castle','Oyuncak Kalesi','#e8473f'),('Blue Cistern','Mavi Sarnıç','#1f9fc4'),('Mirror Mansion','Aynalı Köşk','#8a63d8'),('Clock Tower','Saat Kulesi','#b8692e'),('Paper Land','Kâğıt Ülke','#f2f0e6')]
-        M=dict(d=[d[L] for d in D]); ip=T(L,'Pick a door','Bir kapı seç'); kat=f'<div class="bg">{img("mp-w0")}</div>'+''.join(f'<img class="dun" data-src="{A}mp-w{i+1}.webp" alt="" draggable="false">' for i in range(5))
-        son='<div class="cip" role="group" aria-label="'+T(L,'Doors','Kapılar')+'">'+''.join(f'<button class="kapi" type="button" style="--d:{d[2]}" aria-pressed="false" aria-label="{d[L]}"></button>' for d in D)+'</div>'
+        M=dict(d=[d[L] for d in D]); ip=T(L,'Tap a door to step inside','Bir kapıya dokun, içeri gir'); kat=f'<div class="bg">{img("mp-w0")}</div>'+''.join(f'<img class="dun" data-src="{A}mp-w{i+1}.webp" alt="" draggable="false">' for i in range(5))
+        son='<div class="kapilar" role="group" aria-label="'+T(L,'Doors','Kapılar')+'">'+''.join(f'<button type="button" style="--d:{d[2]};--i:{i}" aria-pressed="false" aria-label="{d[L]}"><i></i>{d[L]}</button>' for i,d in enumerate(D))+'</div>'
     if k=='fb':
         M=dict(s=T(L,'SOLD!','SATILDI!'),n=T(L,'A teapot with a genie. Legendary.','İçinde cin olan demlik. Efsane.'),t=T(L,'Tap it to get it dirty again','Yeniden kirletmek için dokun'),i=T(L,'Rub the teapot clean','Demliği ovarak temizle'),a=T(L,'highest bid','en yüksek teklif')); ip=M['i']
         kat=pic('fb-temiz')+pic('fb-kir','bg kir')+f'<div class="kap"></div>{img("fb-firca","firca")}'; son=f'<div class="teklif"><b>$12</b><small>{M["a"]}</small></div>'

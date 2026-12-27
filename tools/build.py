@@ -40,7 +40,7 @@ def ana(L):
     for r,h,y,i in OYUNCAK:
         with Image.open(f'{R}/assets/oyun/{r}.webp') as q: t.append(dict(r=r,h=h,y=y,o=round(q.width/q.height,3),n=ad[i],u='#'+i))
     bt=lambda g:f'''<div class="go"><a class="btn sun" href="{b}{g['id']}/">{T(L,'See the game','Oyuna bak')}</a>{f'<a class="btn cam" href="#test">{T(L,"Test it now","Şimdi test et")}</a>' if g['status']=='test' else ''}</div>'''
-    s=f'''<main><section class="box" data-m="{html.escape(json.dumps(t,ensure_ascii=False),quote=True)}">{top(L,f'<a href="#test">{T(L,"Beta test","Beta testi")}</a>')}<h1>{T(L,'<span>Eight games.</span><span>Grab one.</span>','<span>Sekiz oyun.</span><span>Birini kap.</span>')}</h1><div class="stage"></div><a class="tag" hidden></a><div class="say">{T(L,'Drag them. Throw them.','Tut, sürükle, fırlat.')}</div></section>
+    s=f'''<main><section class="box" data-m="{html.escape(json.dumps(t,ensure_ascii=False),quote=True)}">{top(L,f'<a href="#test">{T(L,"Beta test","Beta testi")}</a>')}<h1>{T(L,'<span>Eight games.</span><span>Grab one.</span>','<span>Sekiz oyun.</span><span>Birini kap.</span>')}<small>{T(L,'Throw them around, then scroll down and play all eight.','Tut, fırlat. Sonra aşağı kaydır, sekizini de oyna.')}</small></h1><div class="stage"></div><a class="tag" hidden></a><a class="btn in" href="#pocket-kick">{T(L,'Play them below','Aşağıda oyna')}<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4v17M5 14l8 8 8-8"/></svg></a></section>
 {chr(10).join(sahne(g,L,alt=bt(g)) for g in G)}
 {beta(L)}</main>
 {foot(L)}{JS}'''
