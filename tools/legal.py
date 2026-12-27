@@ -29,6 +29,7 @@ def gizlilik(g,L):
     if i=='final-bid': return ek(tarih(sec('final-bid-privacy.html',L,n),L),L)
     if i=='maze-pals': return ek(tarih(sec('maze-pals-privacy.html',L,n),L),L)
     if i=='mud-to-glory': return ek(tarih(sec('mud-to-glory-privacy.html',L,n),L),L)
+    if i=='myth-kickers': return ek(tarih(sec('myth-kickers-privacy.html',L,n),L),L)
     h=lambda e,t:f'<h2>{(e,t)[L]}</h2>'; p=lambda e,t:f'<p>{(e,t)[L]}</p>'; li=[]
     a=lambda e,t:li.append(f'<li>{(e,t)[L]}</li>')
     o=[f'<h1>{n} '+('Privacy Policy','Gizlilik Politikası')[L]+'</h1>',f'<p class="m">{("Last updated","Son güncelleme")[L]}: {DATE[L]}</p>',f'<p class="draft">{DRAFT[L].format(n=n)}</p>',
@@ -65,6 +66,7 @@ def sartlar(g,L):
     if i=='shinecatch': b('Test version','Test sürümü','The closed test version has no ads, no purchases and no sign-in. Duel and leaderboard opponents are computer players.','Kapalı test sürümünde reklam, satın alma ve giriş yoktur. Düello ve sıralamadaki rakipler bilgisayar oyuncularıdır.')
     elif i=='final-bid': b('Test version','Test sürümü','The closed test version has no real ads and no purchases. Money in the game has no real-world value.','Kapalı test sürümünde gerçek reklam ve satın alma yoktur. Oyundaki paranın gerçek değeri yoktur.')
     elif i=='mud-to-glory': b('Test version','Test sürümü','In the closed test the full-version purchase is simulated: nothing is charged and no ads are shown. Money in the game has no real-world value. Progress may be reset at launch.','Kapalı testte tam sürüm satın alması denemedir: para alınmaz, reklam gösterilmez. Oyundaki paranın gerçek değeri yoktur. Oyun yayına çıkınca ilerleme sıfırlanabilir.')
+    elif i=='myth-kickers': b('Test version','Test sürümü','In the closed test purchases and rewarded ads are simulated: nothing is charged. Progress may be reset at launch.','Kapalı testte satın almalar ve ödüllü reklamlar denemedir, para alınmaz. Oyun yayına çıkınca ilerleme sıfırlanabilir.')
     elif i=='maze-pals': b('Test version','Test sürümü','In the closed test ads and purchases are simulated and nothing is charged. Progress may be reset at launch.','Kapalı testte reklamlar ve satın almalar denemedir, para alınmaz. Oyun yayına çıkınca ilerleme sıfırlanabilir.')
     elif i=='lost-and-balanced': b('Test version','Test sürümü','The closed test version has no ads and no purchases. Gold is earned in the game and has no real-world value.','Kapalı test sürümünde reklam ve satın alma yoktur. Altın oyunda kazanılır, gerçek para değeri taşımaz.')
     elif bb: b('Test version','Test sürümü','In the closed test ads and purchases are simulated and nothing is charged. Progress will be reset at launch.','Kapalı testte reklamlar ve satın almalar denemedir, para alınmaz. Oyun yayına çıkınca ilerleme sıfırlanır.')
@@ -74,7 +76,7 @@ def sartlar(g,L):
     b('Fair play','Adil oyun','Do not cheat, use modified versions or try to disrupt the game for others.','Hile yapma, değiştirilmiş sürüm kullanma, oyunu başkaları için bozmaya çalışma.')
     b('Changes and liability','Değişiklikler ve sorumluluk','We may update the game or end it with prior notice. It is provided "as is". To the extent the law allows, we are not liable for indirect damages or lost progress.','Oyunu güncelleyebilir ya da önceden duyurarak sonlandırabiliriz. Oyun "olduğu gibi" sunulur. Yasaların izin verdiği ölçüde, dolaylı zararlardan ve ilerleme kaybından sorumlu değiliz.')
     b('Privacy and contact','Gizlilik ve iletişim',f'See the <a href="../privacy/">Privacy Policy</a>. These terms are governed by the laws of the Republic of Türkiye. Questions: <b>{M}</b>',f'Bkz. <a href="../privacy/">Gizlilik Politikası</a>. Bu şartlar Türkiye Cumhuriyeti yasalarına tabidir. Sorular: <b>{M}</b>')
-    return f'<h1>{n} '+('Terms of Service','Hizmet Şartları')[L]+f'</h1>\n<p class="m">{("Last updated","Son güncelleme")[L]}: {DATE[L]}</p>\n'+('' if i in('brute-ball','lost-and-balanced','shinecatch','maze-pals','final-bid','mud-to-glory') else f'<p class="draft">{DRAFT[L].format(n=n)}</p>\n')+'<p>'+(f'By downloading or playing {n} you agree to these terms.',f'{n} oyununu indirerek ya da oynayarak bu şartları kabul etmiş olursun.')[L]+'</p>\n'+'\n'.join(o)
+    return f'<h1>{n} '+('Terms of Service','Hizmet Şartları')[L]+f'</h1>\n<p class="m">{("Last updated","Son güncelleme")[L]}: {DATE[L]}</p>\n'+('' if i in('brute-ball','lost-and-balanced','shinecatch','maze-pals','final-bid','mud-to-glory','myth-kickers') else f'<p class="draft">{DRAFT[L].format(n=n)}</p>\n')+'<p>'+(f'By downloading or playing {n} you agree to these terms.',f'{n} oyununu indirerek ya da oynayarak bu şartları kabul etmiş olursun.')[L]+'</p>\n'+'\n'.join(o)
 def silme(g,L):
     i,n=g['id'],g['name']
     if i=='pocket-kick': return sec('pocket-kick-delete.html',L,n)
