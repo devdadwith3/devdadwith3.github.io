@@ -78,7 +78,7 @@ def sartlar(g,L):
 def silme(g,L):
     i,n=g['id'],g['name']
     if i=='pocket-kick': return sec('pocket-kick-delete.html',L,n)
-    if i=='myth-kickers': return taslak(sec('pocket-kick-delete.html',L,n,'Pocket Kick'),L,n)
+    if i=='myth-kickers': return sec('pocket-kick-delete.html',L,n,'Pocket Kick')
     if i not in F or not var(i,'hesap'): return None
     pub=' and leaderboard entries' if var(i,'duello') else ''; put=', düello ve sıralama kayıtların' if var(i,'duello') else ''
     fe='; feedback messages for up to 2 years' if var(i,'bildirim') else ''; ft='; geri bildirim mesajların en fazla 2 yıl' if var(i,'bildirim') else ''
