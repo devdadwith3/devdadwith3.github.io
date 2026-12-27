@@ -26,16 +26,18 @@ def top(L,ic=''): b='/tr/' if L else '/'; return f'<header class="top"><a class=
 JS='<script src="/assets/matter.min.js"></script><script src="/assets/site.js"></script>'
 def foot(L): return f'''<footer class="alt"><div class="w"><nav class="so" aria-label="{T(L,'Follow','Takip et')}"><a href="https://www.instagram.com/dev_dadwith3/">Instagram</a><a href="https://www.tiktok.com/@dev.dadwith3">TikTok</a><a href="https://www.youtube.com/@dev.dadwith3">YouTube</a></nav><div class="ds"><span>© 2026 Dev.DadWith3</span><a href="mailto:{MAIL}">{MAIL}</a></div></div></footer>'''
 TEST=lambda g:f'https://play.google.com/apps/testing/{g["pkg"]}'
+STORE=lambda g:f'https://play.google.com/store/apps/details?id={g["pkg"]}'
 SIM={'pocket-kick':'pk-kaos','myth-kickers':'mk-zeus','brute-ball':'bb-idle','shinecatch':'sc-1','maze-pals':'mp-elif','final-bid':'fb-demlik','mud-to-glory':'top','lost-and-balanced':'lb-deri'}
 def beta(L,g=None):
     # 2. adım: testi açık oyun kendi "testçi ol" sayfasına gider, ötekiler testi açılana kadar tıklanmaz
     def kart(x):
         ac=x['status']=='test'; ic=f'<img src="/assets/oyun/{SIM[x["id"]]}.webp" alt="" loading="lazy"><b>{html.escape(x["name"])}</b><span>{T(L,"Become a tester","Testçi ol") if ac else T(L,"Test opens soon","Test yakında")}</span>'
         return f'<li style="--c:{x["c"]}">'+(f'<a href="{TEST(x)}">{ic}</a>' if ac else f'<div>{ic}</div>')+'</li>'
+    indir=lambda x:f'<a class="btn" href="{STORE(x)}">{T(L,"Install","İndir")}: {html.escape(x["name"])}</a>'
     sira=sorted(G,key=lambda x:(x['status']!='test',x is not g))
     A=[(T(L,'Join the group','Gruba katıl'),T(L,'Use the Google account on your phone. One group covers every game.','Telefonundaki Google hesabını kullan. Tek grup bütün oyunlar için geçerli.')+f'<div class="go"><a class="btn" href="{GROUP}">{T(L,"Join the tester group","Test grubuna katıl")}</a></div>'),
        (T(L,'Pick a game, become a tester','Oyununu seç, testçi ol'),T(L,'Each game has its own test page. Open it with the same account and tap “Become a tester”.','Her oyunun ayrı test sayfası var. Aynı hesapla aç, “Testçi ol” düğmesine dokun.')+f'<ul class="ts">{"".join(map(kart,sira))}</ul>'),
-       (T(L,'Install and play','Yükle ve oyna'),T(L,'The same page takes you to Google Play. Keep the game for 14 days and tell us what broke.','Aynı sayfadaki link seni Google Play’e götürür. Oyunu 14 gün silme, neyin bozulduğunu bize yaz.'))]
+       (T(L,'Install and play','Yükle ve oyna'),T(L,'Once you are a tester, get the game on Google Play. Keep the game for 14 days and tell us what broke.','Testçi olduktan sonra oyunu Google Play’den indir. Oyunu 14 gün silme, neyin bozulduğunu bize yaz.')+f'<div class="go" style="display:flex;flex-wrap:wrap;gap:14px">{"".join(indir(x) for x in sira if x["status"]=="test")}</div>')]
     return f'''<section class="beta alt" id="test"><div class="w"><h2>{T(L,'Join once, test every game','Bir kez katıl, her oyunu test et')}</h2><ol class="ad3">{''.join(f'<li><div><h3>{h}</h3>{x}</div></li>' for h,x in A)}</ol></div></section>'''
 OYUNCAK=[('mk-zeus',.46,0,'myth-kickers'),('fb-demlik',.25,0,'final-bid'),('bb-idle',.44,0,'brute-ball'),('sc-1',.3,0,'shinecatch'),('lb-deri',.21,0,'lost-and-balanced'),('mp-elif',.34,0,'maze-pals'),('top',.14,1,'mud-to-glory'),('pk-kaos',.44,0,'pocket-kick'),('bb-ball',.16,1,'brute-ball'),('sc-4',.2,0,'shinecatch'),('lb-valiz',.16,0,'lost-and-balanced'),('mp-can',.33,0,'maze-pals'),('fb-kedi',.26,0,'final-bid')]
 def ana(L):

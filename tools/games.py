@@ -17,7 +17,7 @@ dict(id='myth-kickers',name='Myth Kickers',k='mk',c='#8fd8ff',on='#0d2440',statu
      (('A camera that runs too','It follows the ball between the players, from kick-off to the replay.'),('Seninle koşan kamera','Santradan tekrara kadar topu oyuncuların arasından izler.')),
      (('Nobody looks the same','More than fifty players, each with their own look.'),('Kimse kimseye benzemez','Elliden fazla oyuncu, her birinin görünüşü ayrı.'))],
  shots=['mk-1','mk-2','mk-3']),
-dict(id='brute-ball',name='Brute Ball',k='bb',c='#ffb400',on='#1c0d04',status='dev',
+dict(id='brute-ball',name='Brute Ball',k='bb',c='#ffb400',on='#1c0d04',status='test',pkg='com.bruteball.game',
  line=('Six against six in a locked cage, no referee','Kilitli kafeste altıya altı, hakem yok'),
  text=('Football meets a cartoon cage brawl. Your team plays on its own and you decide the moments that matter.','Futbol, çizgi film tadında bir kafes dövüşüyle buluşuyor. Takımın kendi oynar, kritik anlara sen karar verirsin.'),
  fe=[(('Fight for the ball','Shoulder charges, headbutts, dropkicks. Grab a rival and throw him across the pitch.'),('Top için dövüş','Omuz, kafa, uçan tekme. Rakibini kap ve sahanın öbür ucuna fırlat.')),
