@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<title>Mud to Glory · Yönetim</title><link rel="stylesheet" href="/admin/panel.css"></head><body>
+<script type="module">
+// Yalnız bu oyuna özgü ayarlar; sekmeler ve ekranlar admin/panel.js içinde.
+import {panel,kova,kovaAd} from '/admin/panel.js';
+const sezon=u=>u.st.sezon||1, mac=u=>(sezon(u)-1)*14+(u.st.hafta||1)-1;
+const LIG=['Elit Lig','Birinci Lig','İkinci Lig'], YER={ana:'Maç sayfası',kadro:'Kadro',antr:'Gelişim',tr:'Transfer',ak:'Kulüp',lig:'Lig','maç':'Maç sırasında'};
+panel({
+  slug:'mud-to-glory', ad:'Mud to Glory', simge:'⚽', renk:'#3ecb62', renkYazi:'#07260f', renkZemin:'#122a1b',
+  fb:{apiKey:'AIzaSyD-XN7hqAWwr8jIDsL2foX7bczJ0t47IDI',authDomain:'dadwith3-games.firebaseapp.com',projectId:'dadwith3-games',storageBucket:'dadwith3-games.firebasestorage.app',messagingSenderId:'1080983014161',appId:'1:1080983014161:web:83a3c73bc275040725dab0'},
+  bagli:['ozet','ana','fb','oyuncu'],
+  kartlar:[{ad:'Ort. oynanan maç',f:mac},{ad:'Ort. sezon',f:sezon},{ad:'Ort. kasa (K)',f:u=>u.kayit.m}],
+  dagilimlar:[
+    {ad:'Oynanan lig maçı',f:u=>kova(mac(u),[1,3,7,14,28]),adlar:kovaAd([1,3,7,14,28])},
+    {ad:'Bulunduğu lig',f:u=>LIG[u.st.lig]||'?'},
+    {ad:'Bıraktığı yer',f:u=>YER[u.st.yer]||'?'},
+    {ad:'Toplam oynama',f:u=>kova((u.st.sure||0)/60,[5,15,60,180]),adlar:kovaAd([5,15,60,180],' dk')}],
+  sutun:{ad:'Maç',f:mac},
+  oyuncu:[{ad:'Sezon',f:sezon},{ad:'Hafta',f:u=>u.st.hafta},{ad:'Lig',f:u=>LIG[u.st.lig]},{ad:'Kasa (K)',f:u=>u.kayit.m}],
+});
+</script></body></html>

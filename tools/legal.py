@@ -17,7 +17,7 @@ def tarih(s,L,D2=DATE): return re.sub(r'(<p class="m">)(Last updated|Son güncel
 def taslak(s,L,n): return s.replace('</p>','</p>\n<p class="draft">'+DRAFT[L].format(n=n)+'</p>',1)
 def ek(s,L): return s.replace('<h2>'+('İletişim' if L else 'Contact')+'</h2>',f'<h2>{SITE[L][0]}</h2>\n<p>{SITE[L][1]}</p>\n<h2>'+('İletişim' if L else 'Contact')+'</h2>')
 # taslak oyunların verileri
-F={'shinecatch':'','mud-to-glory':'','final-bid':'','lost-and-balanced':'reklam satis hesap','maze-pals':'cocuk'}
+F={'shinecatch':'','mud-to-glory':'hesap reklam','final-bid':'','lost-and-balanced':'reklam satis hesap','maze-pals':'cocuk'}
 def var(i,k): return k in F[i].split()
 def gizlilik(g,L):
     i,n=g['id'],g['name']
@@ -87,6 +87,7 @@ def silme(g,L):
             s=s.replace(a,b)
         return s
     if i=='lost-and-balanced': return sec('lost-and-balanced-delete.html',L,n)
+    if i=='mud-to-glory': return sec('mud-to-glory-delete.html',L,n)
     if i=='brute-ball': return sec('brute-ball-delete.html',L,n)
     if i not in F or not var(i,'hesap'): return None
     pub=' and leaderboard entries' if var(i,'duello') else ''; put=', düello ve sıralama kayıtların' if var(i,'duello') else ''
