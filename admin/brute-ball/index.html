@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<title>Brute Ball · Yönetim</title><link rel="stylesheet" href="/admin/panel.css"></head><body>
+<script type="module">
+// Yalnız bu oyuna özgü ayarlar; sekmeler ve ekranlar admin/panel.js içinde.
+import {panel,kova,kovaAd} from '/admin/panel.js';
+const mac=u=>u.kayit.matches||0, tur=u=>u.st.tur||1;
+panel({
+  slug:'brute-ball', ad:'Brute Ball', simge:'🥊', renk:'#ffc21f', renkYazi:'#2a1c00', renkZemin:'#3a2f12',
+  fb:{apiKey:'AIzaSyCI83jOlQtcXvKev_MqNix9DUL55qv74wQ',authDomain:'brute-ball.firebaseapp.com',projectId:'brute-ball',storageBucket:'brute-ball.firebasestorage.app',messagingSenderId:'584403443166',appId:'1:584403443166:web:320994900c6425e176914f'},
+  bagli:['ozet','ana','fb','oyuncu'],
+  kartlar:[{ad:'Ort. maç',f:mac},{ad:'Ort. ulaşılan tur',f:tur},{ad:'Ort. nakit',f:u=>u.kayit.cash}],
+  dagilimlar:[
+    {ad:'Oynanan maç',f:u=>kova(mac(u),[1,3,6,11,21]),adlar:kovaAd([1,3,6,11,21])},
+    {ad:'Bıraktığı yer',f:u=>u.st.yer||'?'},
+    {ad:'Toplam oynama',f:u=>kova((u.st.sure||0)/60,[2,5,15,60]),adlar:kovaAd([2,5,15,60],' dk')}],
+  sutun:{ad:'Maç',f:mac},
+  oyuncu:[{ad:'Maç',f:mac},{ad:'Tur',f:tur},{ad:'Takipçi',f:u=>u.kayit.fame},{ad:'Nakit',f:u=>u.kayit.cash}],
+});
+</script></body></html>
