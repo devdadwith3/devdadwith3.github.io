@@ -1,0 +1,30 @@
+// "dadwith3-games" projesinin TEK kural dosyası (Lost & Balanced, Shinecatch, Maze Pals, Final Bid, Mud to Glory).
+// Değişiklik yalnız burada yapılır ve Firebase Console → Firestore → Rules'a buradan yapıştırılır. Oyun depolarından kural yayınlanmaz.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signed(){ return request.auth != null; }
+    function me(uid){ return signed() && request.auth.uid == uid; }
+    function admin(){ return signed() && request.auth.token.email == 'dev.dadwith3@gmail.com' && request.auth.token.email_verified == true; }
+    function oyun(g){ return g in ['lost-and-balanced','shinecatch','maze-pals','final-bid','mud-to-glory']; }
+
+    match /games/{g}/users/{uid} {
+      allow read: if oyun(g) && (me(uid) || admin());
+      allow create, update: if oyun(g) && me(uid)
+        && request.resource.data.keys().hasOnly(['save','savedAt','ver','lang','google','st','t','name'])
+        && request.resource.data.save is string && request.resource.data.save.size() < 200000;
+      allow delete: if oyun(g) && (me(uid) || admin());
+    }
+
+    match /games/{g}/feedback/{id} {
+      allow create: if oyun(g) && signed() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.game == g && request.resource.data.read == false
+        && request.resource.data.msg is string && request.resource.data.msg.size() <= 1000
+        && request.resource.data.keys().hasOnly(['cat','msg','meta','uid','read','game','t']);
+      allow read, delete: if admin() || (signed() && resource.data.uid == request.auth.uid);
+      allow update: if admin();
+    }
+
+    match /games/{g}/config/{id} { allow read: if true; allow write: if admin(); }
+  }
+}

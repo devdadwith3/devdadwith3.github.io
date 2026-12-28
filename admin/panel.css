@@ -1,0 +1,21 @@
+/* Ortak oyun panelinin görünümü (Pocket Kick panelinden çıkarıldı) */
+:root{--bg:#0e1420;--p:#182133;--l:#26324a;--t:#e8eefc;--m:#8b98b5;--a:#ffcc33;--g:#3ddc84;--r:#ff5d5d}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--t)}
+header{display:flex;align-items:center;gap:14px;padding:12px 18px;background:var(--p);border-bottom:1px solid var(--l);position:sticky;top:0;z-index:2}
+header b{font-size:17px;color:var(--a)}nav{display:flex;gap:4px;flex-wrap:wrap}nav button{background:none;border:0;color:var(--m);padding:7px 11px;border-radius:7px;cursor:pointer;font:inherit}
+nav button.on{background:var(--l);color:var(--t)}#who{margin-left:auto;color:var(--m);font-size:12px}
+main{max-width:1100px;margin:0 auto;padding:18px}.card{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 12px;font-size:16px}label{display:block;color:var(--m);font-size:12px;margin:8px 0 3px}
+input,textarea,select{width:100%;background:#0b111c;border:1px solid var(--l);color:var(--t);border-radius:7px;padding:8px;font:inherit}textarea{min-height:70px}
+button.b{background:var(--a);color:#111;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;margin-top:10px}
+button.s{background:var(--l);color:var(--t)}button.d{background:var(--r);color:#fff}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.k{background:#0b111c;border-radius:10px;padding:12px}.k i{display:block;color:var(--m);font-style:normal;font-size:12px}.k b{font-size:24px}
+table{width:100%;border-collapse:collapse}td,th{padding:7px 6px;border-bottom:1px solid var(--l);text-align:left;vertical-align:top}th{color:var(--m);font-weight:500;font-size:12px}
+.tag{display:inline-block;padding:1px 7px;border-radius:9px;background:var(--l);font-size:11px}.new{background:var(--a);color:#111}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.muted{color:var(--m)}#login{text-align:center;margin-top:18vh}
+.bar{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:13px}.bar i{font-style:normal;width:90px;color:var(--m)}.bar s{display:block;height:14px;background:var(--a);border-radius:4px;text-decoration:none}.bar b{min-width:44px;text-align:right}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.rw{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.chk{display:flex;gap:6px;align-items:center;margin-top:8px}.chk input{width:auto}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--g);color:#111;padding:9px 16px;border-radius:9px;font-weight:700;display:none}
+@media(max-width:760px){.g2,.g4{grid-template-columns:1fr 1fr}.rw{grid-template-columns:repeat(4,1fr)}}
+button.b:disabled{opacity:.45;cursor:default}.yok{text-align:center;padding:30px 16px}

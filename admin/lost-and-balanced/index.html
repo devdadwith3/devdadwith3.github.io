@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<title>Lost &amp; Balanced · Yönetim</title><link rel="stylesheet" href="/admin/panel.css"></head><body>
+<script type="module">
+// Yalnız bu oyuna özgü ayarlar; sekmeler ve ekranlar admin/panel.js içinde.
+import {panel,kova,kovaAd} from '/admin/panel.js';
+const yildiz=u=>Object.values(u.kayit.yildiz||{}).reduce((a,b)=>a+b,0), vardiya=u=>u.st.vardiya||u.kayit.acik||1;
+panel({
+  slug:'lost-and-balanced', ad:'Lost & Balanced', simge:'⚖️',
+  fb:{apiKey:'AIzaSyD-XN7hqAWwr8jIDsL2foX7bczJ0t47IDI',authDomain:'dadwith3-games.firebaseapp.com',projectId:'dadwith3-games',storageBucket:'dadwith3-games.firebasestorage.app',messagingSenderId:'1080983014161',appId:'1:1080983014161:web:83a3c73bc275040725dab0'},
+  bagli:['ozet','ana','fb','oyuncu'],
+  kartlar:[{ad:'Ort. ulaşılan vardiya',f:vardiya},{ad:'Ort. yıldız',f:yildiz},{ad:'Ort. altın',f:u=>u.kayit.kasa}],
+  dagilimlar:[
+    {ad:'Ulaşılan vardiya',f:u=>kova(vardiya(u),[2,4,7,11,16]),adlar:kovaAd([2,4,7,11,16])},
+    {ad:'Bıraktığı yer',f:u=>u.st.yer||'?'},
+    {ad:'Toplam oynama',f:u=>kova((u.st.sure||0)/60,[2,5,15,60]),adlar:kovaAd([2,5,15,60],' dk')}],
+  sutun:{ad:'Vardiya',f:vardiya},
+  oyuncu:[{ad:'Vardiya',f:vardiya},{ad:'Yıldız',f:yildiz},{ad:'Altın',f:u=>u.kayit.kasa},{ad:'Rekor',f:u=>u.st.rekor}],
+});
+</script></body></html>
