@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<title>Shinecatch · Yönetim</title><link rel="stylesheet" href="/admin/panel.css"></head><body>
+<script type="module">
+// Yalnız bu oyuna özgü ayarlar; sekmeler ve ekranlar admin/panel.js içinde.
+import {panel,kova,kovaAd} from '/admin/panel.js';
+const YER={menu:'Ana menü',yol:'Yolculukta',gunluk:'Günlük yolda',savas:'Savaşta',koy:'Köyde'};
+const dost=u=>u.st.dost||0, yolculuk=u=>u.st.yolculuk||0, uzak=u=>u.st.enUzak||0;
+panel({
+  slug:'shinecatch', ad:'Shinecatch', simge:'🏮', renk:'#ffcf4a', renkYazi:'#2a1048', renkZemin:'#251b4d',
+  fb:{apiKey:'AIzaSyD-XN7hqAWwr8jIDsL2foX7bczJ0t47IDI',authDomain:'dadwith3-games.firebaseapp.com',projectId:'dadwith3-games',storageBucket:'dadwith3-games.firebasestorage.app',messagingSenderId:'1080983014161',appId:'1:1080983014161:web:83a3c73bc275040725dab0'},
+  bagli:['ozet','ana','fb','oyuncu'],
+  kartlar:[{ad:'Ort. yolculuk',f:yolculuk},{ad:'Ort. en uzak durak (15)',f:uzak},{ad:'Ort. dost',f:dost}],
+  dagilimlar:[
+    {ad:'En uzak durak',f:u=>kova(uzak(u),[1,4,7,10,13,15]),adlar:kovaAd([1,4,7,10,13,15])},
+    {ad:'Yarım kalan yolculuğun durağı',f:u=>kova(u.st.durak||0,[1,4,7,10,13]),adlar:['yok','1–3','4–6','7–9','10–12','13–15']},
+    {ad:'Bıraktığı yer',f:u=>YER[u.st.yer]||'?'},
+    {ad:'Toplam oynama',f:u=>kova((u.st.sure||0)/60,[2,5,15,60]),adlar:kovaAd([2,5,15,60],' dk')}],
+  sutun:{ad:'En uzak durak',f:uzak},
+  oyuncu:[{ad:'Yolculuk',f:yolculuk},{ad:'Zafer',f:u=>u.st.zafer},{ad:'En uzak durak',f:uzak},{ad:'Dost',f:dost},{ad:'Işık tozu',f:u=>u.st.toz},{ad:'Karanlık basamağı',f:u=>u.st.basamak},{ad:'Son yer',f:u=>YER[u.st.yer]||'?'}],
+});
+</script></body></html>
