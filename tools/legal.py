@@ -13,7 +13,7 @@ def sec(f,L,name,eski=None):
     s=s.replace(', InfinityFree (web sitemizin barındırılması)','').replace(', InfinityFree (hosting our website)','')
     if eski: s=s.replace(eski,name)
     return s
-def tarih(s,L): return re.sub(r'(<p class="m">)(Last updated|Son güncelleme): [^·<]+',lambda m:f'{m[1]}{m[2]}: {DATE[L]} ' if '·' in s[:400] else f'{m[1]}{m[2]}: {DATE[L]}',s,count=1)
+def tarih(s,L,D2=DATE): return re.sub(r'(<p class="m">)(Last updated|Son güncelleme): [^·<]+',lambda m:f'{m[1]}{m[2]}: {D2[L]} ' if '·' in s[:400] else f'{m[1]}{m[2]}: {D2[L]}',s,count=1)
 def taslak(s,L,n): return s.replace('</p>','</p>\n<p class="draft">'+DRAFT[L].format(n=n)+'</p>',1)
 def ek(s,L): return s.replace('<h2>'+('İletişim' if L else 'Contact')+'</h2>',f'<h2>{SITE[L][0]}</h2>\n<p>{SITE[L][1]}</p>\n<h2>'+('İletişim' if L else 'Contact')+'</h2>')
 # taslak oyunların verileri
@@ -21,7 +21,7 @@ F={'shinecatch':'','mud-to-glory':'','final-bid':'','lost-and-balanced':'reklam 
 def var(i,k): return k in F[i].split()
 def gizlilik(g,L):
     i,n=g['id'],g['name']
-    if i=='pocket-kick': return ek(tarih(sec('pocket-kick-privacy.html',L,n),L),L)
+    if i=='pocket-kick': return ek(tarih(sec('pocket-kick-privacy.html',L,n),L,('December 28, 2026','28 Aralık 2026')),L)
     if i=='brute-ball': return ek(tarih(sec('brute-ball-privacy.html',L,n),L),L)
     if i=='lost-and-balanced': return ek(tarih(sec('lost-and-balanced-privacy.html',L,n),L),L)
     if i=='shinecatch': return ek(tarih(sec('shinecatch-privacy.html',L,n),L),L)
@@ -79,7 +79,7 @@ def sartlar(g,L):
 def silme(g,L):
     i,n=g['id'],g['name']
     if i=='pocket-kick': return sec('pocket-kick-delete.html',L,n)
-    if i=='myth-kickers': return sec('pocket-kick-delete.html',L,n,'Pocket Kick')
+    if i=='myth-kickers': return sec('pocket-kick-delete.html',L,n,'Pocket Kick').replace(', record of redeemed gift codes','').replace(', kullandığın hediye kodlarının kaydı','')
     if i=='lost-and-balanced': return sec('lost-and-balanced-delete.html',L,n)
     if i not in F or not var(i,'hesap'): return None
     pub=' and leaderboard entries' if var(i,'duello') else ''; put=', düello ve sıralama kayıtların' if var(i,'duello') else ''
