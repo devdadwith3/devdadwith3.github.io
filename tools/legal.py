@@ -79,7 +79,13 @@ def sartlar(g,L):
 def silme(g,L):
     i,n=g['id'],g['name']
     if i=='pocket-kick': return sec('pocket-kick-delete.html',L,n)
-    if i=='myth-kickers': return sec('pocket-kick-delete.html',L,n,'Pocket Kick').replace(', record of redeemed gift codes','').replace(', kullandığın hediye kodlarının kaydı','')
+    if i=='myth-kickers':
+        s=sec('pocket-kick-delete.html',L,n,'Pocket Kick')
+        for a,b in (('record of redeemed gift codes.','record of redeemed gift codes, purchase records.'),('kullandığın hediye kodlarının kaydı.','kullandığın hediye kodlarının kaydı, satın alma kayıtları.'),
+                    ('purchase records for up to 10 years for legal and accounting obligations; feedback','feedback'),('satın alma kayıtları, yasal ve muhasebe yükümlülükleri için en fazla 10 yıl; gönderdiğin','gönderdiğin'),
+                    (' Google Analytics usage data is deleted automatically within 14 months.',''),(' Google Analytics kullanım verileri en fazla 14 ay içinde otomatik silinir.','')):
+            s=s.replace(a,b)
+        return s
     if i=='lost-and-balanced': return sec('lost-and-balanced-delete.html',L,n)
     if i not in F or not var(i,'hesap'): return None
     pub=' and leaderboard entries' if var(i,'duello') else ''; put=', düello ve sıralama kayıtların' if var(i,'duello') else ''
