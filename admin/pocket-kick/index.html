@@ -1,58 +1,22 @@
 <!DOCTYPE html>
-<html lang="tr"><head><meta charset="utf-8"><!-- Pocket Kick reposundaki web/admin.html dosyasından taşındı --><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
-<title>Pocket Kick · Yönetim</title>
-<style>
-:root{--bg:#0e1420;--p:#182133;--l:#26324a;--t:#e8eefc;--m:#8b98b5;--a:#ffcc33;--g:#3ddc84;--r:#ff5d5d}
-*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--t)}
-header{display:flex;align-items:center;gap:14px;padding:12px 18px;background:var(--p);border-bottom:1px solid var(--l);position:sticky;top:0;z-index:2}
-header b{font-size:17px;color:var(--a)}nav{display:flex;gap:4px;flex-wrap:wrap}nav button{background:none;border:0;color:var(--m);padding:7px 11px;border-radius:7px;cursor:pointer;font:inherit}
-nav button.on{background:var(--l);color:var(--t)}#who{margin-left:auto;color:var(--m);font-size:12px}
-main{max-width:1100px;margin:0 auto;padding:18px}.card{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:16px;margin-bottom:14px}
-h2{margin:0 0 12px;font-size:16px}label{display:block;color:var(--m);font-size:12px;margin:8px 0 3px}
-input,textarea,select{width:100%;background:#0b111c;border:1px solid var(--l);color:var(--t);border-radius:7px;padding:8px;font:inherit}textarea{min-height:70px}
-button.b{background:var(--a);color:#111;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;margin-top:10px}
-button.s{background:var(--l);color:var(--t)}button.d{background:var(--r);color:#fff}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.k{background:#0b111c;border-radius:10px;padding:12px}.k i{display:block;color:var(--m);font-style:normal;font-size:12px}.k b{font-size:24px}
-table{width:100%;border-collapse:collapse}td,th{padding:7px 6px;border-bottom:1px solid var(--l);text-align:left;vertical-align:top}th{color:var(--m);font-weight:500;font-size:12px}
-.tag{display:inline-block;padding:1px 7px;border-radius:9px;background:var(--l);font-size:11px}.new{background:var(--a);color:#111}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.muted{color:var(--m)}#login{text-align:center;margin-top:18vh}
-.bar{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:13px}.bar i{font-style:normal;width:90px;color:var(--m)}.bar s{display:block;height:14px;background:var(--a);border-radius:4px;text-decoration:none}.bar b{min-width:44px;text-align:right}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.rw{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.chk{display:flex;gap:6px;align-items:center;margin-top:8px}.chk input{width:auto}
-#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--g);color:#111;padding:9px 16px;border-radius:9px;font-weight:700;display:none}
-@media(max-width:760px){.g2,.g4{grid-template-columns:1fr 1fr}.rw{grid-template-columns:repeat(4,1fr)}}
-</style></head><body>
-<div id="login" hidden><h1 style="color:var(--a)">⚽ Pocket Kick · Yönetim</h1><p class="muted">Yönetici Google hesabınla giriş yap.</p><button class="b" id="gin">Google ile giriş</button><p id="lerr" style="color:var(--r)"></p></div>
-<div id="app" hidden>
-<header><a href="/admin/" style="color:var(--m);text-decoration:none;padding:7px 0">‹ Paneller</a><b>⚽ Pocket Kick</b><nav id="nav"></nav><span id="who"></span><button class="b s" id="out" style="margin:0">Çıkış</button></header>
-<main id="main"></main></div><div id="toast"></div>
+<title>Pocket Kick · Yönetim</title><link rel="stylesheet" href="/admin/panel.css"></head><body>
 <script type="module">
-// Oyundaki FB_CFG ile aynı değerleri yapıştır
+// Ekranın iskeleti ve Geri bildirim sekmesi admin/panel.js'te; öteki sekmeler Pocket Kick'e özgüdür.
+import {panel,$,esc,toast,ts,M,K,hero,cubuk,grafikler,liste} from '/admin/panel.js';
+// Oyundaki FB_CFG ile aynı değerler
 const FB_CFG={"apiKey": "AIzaSyDYZYLz_-mp2qaGsuFvGpj029-5Mg70c2o", "authDomain": "pocket-kick-9068b.firebaseapp.com", "projectId": "pocket-kick-9068b", "storageBucket": "pocket-kick-9068b.firebasestorage.app", "messagingSenderId": "928412698511", "appId": "1:928412698511:web:1f2c30a9848f95d11aedfa", "measurementId": "G-7NVL24R761"};
-const V='10.12.2', B=`https://www.gstatic.com/firebasejs/${V}/`;
-const {initializeApp}=await import(B+'firebase-app.js');
-const U=await import(B+'firebase-auth.js'); const F=await import(B+'firebase-firestore.js');
-const app=initializeApp(FB_CFG), auth=U.getAuth(app), db=F.getFirestore(app);
-const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const toast=t=>{ const e=$('toast'); e.textContent=t; e.style.display='block'; clearTimeout(e._t); e._t=setTimeout(()=>e.style.display='none',2200); };
-const ts=t=>t&&t.toDate?t.toDate().toLocaleString('tr-TR'):'';
 const RW=[['coins','🪙 Coin'],['altin','🟡 Altın paket'],['yildiz','⭐ Yıldız paket'],['hareket','🌀 Hareket paket'],['shard','💎 Parça'],['dekor','🎨 Dekor paket'],['xp','✨ XP']];
 const rwForm=p=>`<div class="rw">${RW.map(([k,n])=>`<div><label>${n}</label><input type="number" min="0" id="${p}_${k}" value="0"></div>`).join('')}</div>`;
 const rwRead=p=>{ const o={}; RW.forEach(([k])=>{ const v=+$(`${p}_${k}`).value||0; if(v>0) o[k]=v; }); return o; };
 const rwTxt=o=>Object.entries(o||{}).map(([k,v])=>`${(RW.find(r=>r[0]===k)||[k,k])[1]} ×${v}`).join(', ');
-const TABS={ozet:'📊 Özet',ana:'📈 Analitik',fb:'💬 Geri bildirim',kod:'🎁 Hediye kodları',canli:'📡 Canlı ayarlar',oyuncu:'👤 Oyuncular',lb:'🏆 Sıralama',haber:'📰 Yenilikler',bil:'🔔 Bildirim'};
-let tab='ozet';
-function navR(){ $('nav').innerHTML=Object.entries(TABS).map(([k,n])=>`<button class="${k===tab?'on':''}" data-t="${k}">${n}</button>`).join(''); $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{ tab=b.dataset.t; navR(); R[tab](); }); }
-const M=h=>$('main').innerHTML=h;
-const cnt=async(q)=>{ try{ return (await F.getCountFromServer(q)).data().count; }catch(e){ return '–'; } };
-const R={
+const sekmeler=({F,db,ac,say,rozet,limitKutusu})=>({
  async ozet(){ M('<div class="card">Yükleniyor…</div>'); const d7=new Date(Date.now()-7*864e5), d1=new Date(Date.now()-864e5);
-  const [u,a1,a7,t,f,fn,p]=await Promise.all([cnt(F.collection(db,'users')),cnt(F.query(F.collection(db,'users'),F.where('t','>=',d1))),cnt(F.query(F.collection(db,'users'),F.where('t','>=',d7))),cnt(F.collection(db,'duelTeams')),cnt(F.collection(db,'feedback')),cnt(F.query(F.collection(db,'feedback'),F.where('read','==',false))),cnt(F.collectionGroup(db,'purchases'))]); const bt=await cnt(F.query(F.collection(db,'users'),F.where('st.beta','==',1)));
+  const [u,a1,a7,t,f,fn,p]=await Promise.all([say(F.collection(db,'users')),say(F.query(F.collection(db,'users'),F.where('t','>=',d1))),say(F.query(F.collection(db,'users'),F.where('t','>=',d7))),say(F.collection(db,'duelTeams')),say(F.collection(db,'feedback')),rozet(),say(F.collectionGroup(db,'purchases'))]); const bt=await say(F.query(F.collection(db,'users'),F.where('st.beta','==',1)));
   const c=(await F.getDoc(F.doc(db,'config','live'))).data()||{};
-  M(`<div class="card"><h2>Genel durum</h2><div class="g4"><div class="k"><i>Toplam oyuncu</i><b>${u}</b></div><div class="k"><i>Son 24 saat aktif</i><b>${a1}</b></div><div class="k"><i>Son 7 gün aktif</i><b>${a7}</b></div><div class="k"><i>Düello takımı</i><b>${t}</b></div><div class="k"><i>Geri bildirim</i><b>${f}</b></div><div class="k"><i>Okunmamış</i><b style="color:var(--a)">${fn}</b></div><div class="k"><i>Satın alma kaydı</i><b>${p}</b></div><div class="k"><i>Beta etiketi alan</i><b>${bt}</b></div><div class="k"><i>Yayındaki sürüm</i><b>${esc(c.latest||'–')}</b></div></div>
-  <p class="muted">Gelir ve reklam rakamları için: Google Play Console ve AdMob paneli. Ayrıntılı kullanım için Firebase Console → Analytics.</p></div>`); },
-
+  M(`${hero('Son 24 saat aktif',a1,'Son 7 gün',a7)}<div class="g4 ust">${K('Toplam oyuncu',u)}${K('Düello takımı',t)}${K('Geri bildirim',f)}${K('Okunmamış',fn,{vurgu:true})}${K('Satın alma kaydı',p)}${K('Beta etiketi alan',bt)}${K('Yayındaki sürüm',c.latest||'–')}</div>
+  <p class="muted">Gelir ve reklam rakamları için: Google Play Console ve AdMob paneli. Ayrıntılı kullanım için Firebase Console → Analytics.</p>`); },
  async ana(){ M('<div class="card">Oyuncu özetleri okunuyor…</div>');
   const lim=+(localStorage.getItem('pk_ana_lim')||500);
   const snap=await F.getDocs(F.query(F.collection(db,'users'),F.orderBy('t','desc'),F.limit(lim)));
@@ -60,44 +24,32 @@ const R={
   const seen=u=>u.t&&u.t.toMillis?u.t.toMillis():0, cr=u=>u.st.created||u.created||0, n=U.length||1, pct=x=>Math.round(100*x/n)+'%';
   const act=h=>U.filter(u=>now-seen(u)<h*3600e3).length;
   const ret=d=>{ const c=U.filter(u=>cr(u)&&now-cr(u)>=(d+1)*864e5); if(!c.length) return '–'; return Math.round(100*c.filter(u=>seen(u)-cr(u)>=d*864e5).length/c.length)+'% ('+c.length+')'; };
-  const hist=(f,keys,lab)=>{ const m={}; U.forEach(u=>{ const k=f(u); m[k]=(m[k]||0)+1; }); const ks=keys||Object.keys(m).sort((a,b)=>m[b]-m[a]); const mx=Math.max(1,...ks.map(k=>m[k]||0));
-   return ks.map(k=>`<div class="bar"><i>${esc(lab?lab(k):k)}</i><s style="width:${Math.round(140*(m[k]||0)/mx)}px"></s><b>${m[k]||0}</b></div>`).join(''); };
+  const hist=(f,keys,lab)=>{ const m={}; U.forEach(u=>{ const k=f(u); m[k]=(m[k]||0)+1; }); const ks=keys||Object.keys(m).sort((a,b)=>m[b]-m[a]); return cubuk(ks.map(k=>[lab?lab(k):k,m[k]||0])); };
   const bucket=(v,cuts)=>{ for(let i=0;i<cuts.length;i++) if(v<cuts[i]) return i; return cuts.length; };
   const B=(cuts,unit)=>cuts.map((c,i)=>{ const lo=i?cuts[i-1]:0, hi=c-1; return (lo===hi?lo:lo+'–'+hi)+unit; }).concat([cuts[cuts.length-1]+'+'+unit]);
   const mc=[1,3,10,30,100], trc=[100,300,700,1200,2000], dc=[1,2,7,14,30], LG=['Mahalle','İlçe','Şehir','Ülke','Dünya'];
   const avg=f=>Math.round(U.reduce((a,u)=>a+(f(u)||0),0)/n);
-  M(`<div class="card"><h2>Oyuncu davranışı · son ${U.length} aktif kayıt</h2><p class="muted">Bulut kaydı olan oyuncuların özetlerinden hesaplanır (en fazla ${lim} kayıt okunur, her açılış ${lim} okuma harcar). Olay bazlı ayrıntı, huniler ve tutma grafikleri: Firebase Console → Analytics.</p>
-   <div class="g4"><div class="k"><i>Son 24 saat aktif</i><b>${act(24)}</b></div><div class="k"><i>Son 7 gün aktif</i><b>${act(168)}</b></div><div class="k"><i>Son 7 günde yeni</i><b>${U.filter(u=>now-cr(u)<7*864e5).length}</b></div><div class="k"><i>Ödeme yapan</i><b>${pct(U.filter(u=>u.st.payer).length)}</b></div>
-   <div class="k"><i>1. gün geri dönüş</i><b style="font-size:17px">${ret(1)}</b></div><div class="k"><i>7. gün geri dönüş</i><b style="font-size:17px">${ret(7)}</b></div><div class="k"><i>Tanıtımı bitiren</i><b>${pct(U.filter(u=>u.st.tut).length)}</b></div><div class="k"><i>Efsane hikâyesini bitiren</i><b>${pct(U.filter(u=>u.st.legDone).length)}</b></div>
-   <div class="k"><i>Ort. maç</i><b>${avg(u=>u.st.played)}</b></div><div class="k"><i>Ort. coin</i><b>${avg(u=>u.st.coins)}</b></div><div class="k"><i>Ort. izlenen reklam</i><b>${avg(u=>u.st.ads)}</b></div><div class="k"><i>Google'a bağlı</i><b>${pct(U.filter(u=>u.google).length)}</b></div></div></div>
-   <div class="g3"><div class="card"><h2>Oynanan maç</h2>${hist(u=>bucket(u.st.played||0,mc),[0,1,2,3,4,5],k=>B(mc,'')[k])}</div>
-   <div class="card"><h2>Lig kademesi</h2>${hist(u=>u.st.tier||0,[0,1,2,3,4],k=>LG[k]||k)}</div>
-   <div class="card"><h2>Düello kupası</h2>${hist(u=>bucket(u.st.tr||0,trc),[0,1,2,3,4,5],k=>B(trc,'')[k])}</div>
-   <div class="card"><h2>Oyundaki gün</h2>${hist(u=>bucket(u.st.days||0,dc),[0,1,2,3,4,5],k=>B(dc,' g')[k])}</div>
-   <div class="card"><h2>Dil</h2>${hist(u=>u.st.lang||'?')}</div>
-   <div class="card"><h2>Sürüm</h2>${hist(u=>u.st.ver||u.ver||'?')}</div></div>
-   <div class="card"><label>Okunacak en fazla kayıt</label><div class="row"><input id="alim" type="number" value="${lim}" style="width:120px"><button class="b s" id="algo" style="margin:0">Uygula</button></div></div>`);
-  $('algo').onclick=()=>{ localStorage.setItem('pk_ana_lim',Math.max(50,Math.min(5000,+$('alim').value||500))); R.ana(); }; },
- async fb(){ M('<div class="card">Yükleniyor…</div>'); const s=await F.getDocs(F.query(F.collection(db,'feedback'),F.orderBy('t','desc'),F.limit(100)));
-  M(`<div class="card"><h2>Son 100 geri bildirim</h2><table><tr><th>Tarih</th><th>Tür</th><th>Mesaj</th><th>Takım / iletişim</th><th></th></tr>${s.docs.map(d=>{ const x=d.data(); return `<tr><td class="muted">${ts(x.t)}</td><td><span class="tag ${x.read?'':'new'}">${esc(x.cat)}</span></td><td style="white-space:pre-wrap">${esc(x.msg)}<div class="muted" style="font-size:11px">${esc(x.meta)}</div></td><td>${esc(x.name)}<br><span class="muted">${esc(x.contact)}</span><br><a href="#" data-u="${esc(x.uid)}" class="pl" style="color:var(--a);font-size:12px">oyuncuya git</a></td><td><button class="b s" data-r="${d.id}">${x.read?'↺':'✓'}</button> <button class="b d" data-x="${d.id}">🗑</button></td></tr>`; }).join('')}</table></div>`);
-  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{ const r=s.docs.find(d=>d.id===b.dataset.r); await F.updateDoc(r.ref,{read:!r.data().read}); R.fb(); });
-  document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{ if(!confirm('Silinsin mi?')) return; await F.deleteDoc(F.doc(db,'feedback',b.dataset.x)); R.fb(); });
-  document.querySelectorAll('.pl').forEach(a=>a.onclick=e=>{ e.preventDefault(); tab='oyuncu'; navR(); R.oyuncu(a.dataset.u); }); },
+  const lk=limitKutusu('pk_ana_lim',lim);
+  M(`<div class="g4 ust">${K('Son 24 saat aktif',act(24))}${K('Son 7 gün aktif',act(168))}${K('Son 7 günde yeni',U.filter(u=>now-cr(u)<7*864e5).length)}${K('Ödeme yapan',pct(U.filter(u=>u.st.payer).length))}
+   ${K('1. gün geri dönüş',ret(1),{kucuk:true})}${K('7. gün geri dönüş',ret(7),{kucuk:true})}${K('Tanıtımı bitiren',pct(U.filter(u=>u.st.tut).length))}${K('Efsane hikâyesini bitiren',pct(U.filter(u=>u.st.legDone).length))}
+   ${K('Ort. maç',avg(u=>u.st.played))}${K('Ort. coin',avg(u=>u.st.coins))}${K('Ort. izlenen reklam',avg(u=>u.st.ads))}${K("Google'a bağlı",pct(U.filter(u=>u.google).length))}</div>
+   ${grafikler([['Oynanan maç',hist(u=>bucket(u.st.played||0,mc),[0,1,2,3,4,5],k=>B(mc,'')[k])],['Lig kademesi',hist(u=>u.st.tier||0,[0,1,2,3,4],k=>LG[k]||k)],['Düello kupası',hist(u=>bucket(u.st.tr||0,trc),[0,1,2,3,4,5],k=>B(trc,'')[k])],['Oyundaki gün',hist(u=>bucket(u.st.days||0,dc),[0,1,2,3,4,5],k=>B(dc,' g')[k])],['Dil',hist(u=>u.st.lang||'?')],['Sürüm',hist(u=>u.st.ver||u.ver||'?')]])}
+   ${lk.html}<p class="muted kucuk-yazi">Bulut kaydı olan son ${U.length} oyuncunun özetlerinden hesaplanır (en fazla ${lim} kayıt okunur, her açılış ${lim} okuma harcar). Olay bazlı ayrıntı: Firebase Console → Analytics.</p>`); lk.bagla(); },
  async kod(){ const s=await F.getDocs(F.collection(db,'codes'));
   M(`<div class="card"><h2>Yeni hediye kodu</h2><div class="g2"><div><label>Kod (büyük harf, boşluksuz)</label><input id="kc" placeholder="YILBASI2027"></div><div><label>Oyuncuya mesaj (isteğe bağlı)</label><input id="km" placeholder="Mutlu yıllar!"></div><div><label>En fazla kullanım (0 = sınırsız)</label><input id="kx" type="number" value="0"></div><div><label>Son geçerlilik (boş = süresiz)</label><input id="ke" type="date"></div></div><label>Ödül</label>${rwForm('k')}<button class="b" id="kgo">Kodu oluştur</button></div>
-  <div class="card"><h2>Kodlar</h2><table><tr><th>Kod</th><th>Ödül</th><th>Kullanım</th><th>Bitiş</th><th></th></tr>${s.docs.map(d=>{ const x=d.data(); return `<tr><td><b>${esc(d.id)}</b> ${x.active===false?'<span class="tag">kapalı</span>':''}</td><td>${esc(rwTxt(x.rw))}</td><td>${x.used||0} / ${x.max||'∞'}</td><td class="muted">${x.exp?ts(x.exp):'süresiz'}</td><td><button class="b s" data-a="${esc(d.id)}">${x.active===false?'Aç':'Kapat'}</button> <button class="b d" data-x="${esc(d.id)}">🗑</button></td></tr>`; }).join('')||'<tr><td class="muted">Henüz kod yok</td></tr>'}</table></div>`);
+  <h2 class="muted">Kodlar</h2>${liste(s.docs.map(d=>{ const x=d.data(); return `<article class="card"><div class="ust-satir"><b>${esc(d.id)}</b>${x.active===false?'<span class="tag">kapalı</span>':''}</div><p class="metin">${esc(rwTxt(x.rw))}</p><div class="muted kucuk-yazi">Kullanım ${x.used||0} / ${x.max||'∞'} · Bitiş: ${x.exp?ts(x.exp):'süresiz'}</div><div class="dugmeler"><button class="b s" data-a="${esc(d.id)}">${x.active===false?'Aç':'Kapat'}</button><button class="b d" data-x="${esc(d.id)}" aria-label="Sil" style="flex:0 0 56px">🗑</button></div></article>`; }),'Henüz kod yok')}`);
   $('kgo').onclick=async()=>{ const c=$('kc').value.trim().toUpperCase().replace(/\s+/g,''); const rw=rwRead('k'); if(!/^[A-Z0-9_-]{3,24}$/.test(c)) return toast('Kod 3-24 harf/rakam olmalı'); if(!Object.keys(rw).length) return toast('Ödül gir');
    const o={rw,max:+$('kx').value||0,used:0,active:true,msg:$('km').value.trim(),t:F.serverTimestamp()}; if($('ke').value) o.exp=F.Timestamp.fromDate(new Date($('ke').value+'T23:59:59'));
-   await F.setDoc(F.doc(db,'codes',c),o); toast('Kod oluşturuldu: '+c); R.kod(); };
-  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{ const d=s.docs.find(d=>d.id===b.dataset.a); await F.updateDoc(d.ref,{active:d.data().active===false}); R.kod(); });
-  document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{ if(!confirm('Kod silinsin mi?')) return; await F.deleteDoc(F.doc(db,'codes',b.dataset.x)); R.kod(); }); },
+   await F.setDoc(F.doc(db,'codes',c),o); toast('Kod oluşturuldu: '+c); ac('kod'); };
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{ const d=s.docs.find(d=>d.id===b.dataset.a); await F.updateDoc(d.ref,{active:d.data().active===false}); ac('kod'); });
+  document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{ if(!confirm('Kod silinsin mi?')) return; await F.deleteDoc(F.doc(db,'codes',b.dataset.x)); ac('kod'); }); },
  async haber(){ const ref=F.doc(db,'config','news'); let L=((await F.getDoc(ref)).data()||{}).items||[]; let ed=null;
   const put=async m=>{ await F.setDoc(ref,{items:L.slice(0,40),t:F.serverTimestamp()}); toast(m); draw(); };
   const draw=()=>{ const x=ed!==null?L[ed]:{t:'g',tr:{},en:{}}; M(`<div class="card"><h2>${ed!==null?'Yazıyı düzenle':'Yeni yazı'}</h2><p class="muted">Kaydedince oyunda hemen görünür. Türkçe oynayan Türkçesini, diğer diller İngilizcesini görür.</p>
    <label>Tür</label><select id="nt"><option value="g" ${x.t==='g'?'selected':''}>Güncelleme</option><option value="e" ${x.t==='e'?'selected':''}>Etkinlik</option></select>
    <div class="g2"><div><label>Başlık (Türkçe)</label><input id="ntb" maxlength="80" value="${esc(x.tr.b||'')}"><label>Metin (Türkçe)</label><textarea id="ntm" style="min-height:130px">${esc(x.tr.m||'')}</textarea></div><div><label>Başlık (İngilizce)</label><input id="neb" maxlength="80" value="${esc(x.en.b||'')}"><label>Metin (İngilizce)</label><textarea id="nem" style="min-height:130px">${esc(x.en.m||'')}</textarea></div></div>
    <button class="b" id="ngo">${ed!==null?'Değişikliği kaydet':'Yayınla'}</button> ${ed!==null?'<button class="b s" id="nvz">Vazgeç</button>':''}</div>
-   <div class="card"><h2>Yayındaki yazılar</h2>${L.length?`<table>${L.map((n,i)=>`<tr><td><span class="tag">${n.t==='e'?'Etkinlik':'Güncelleme'}</span></td><td><b>${esc(n.tr.b)}</b><div class="muted">${new Date(n.d).toLocaleDateString('tr-TR')}</div></td><td class="row"><button class="b s" data-ne="${i}" style="margin:0">Düzenle</button><button class="b d" data-nd="${i}" style="margin:0">Sil</button></td></tr>`).join('')}</table>`:'<p class="muted">Henüz yazı yok.</p>'}</div>`);
+   <h2 class="muted">Yayındaki yazılar</h2>${liste(L.map((n,i)=>`<article class="card"><div class="ust-satir"><span class="tag">${n.t==='e'?'Etkinlik':'Güncelleme'}</span><span class="muted kucuk-yazi">${new Date(n.d).toLocaleDateString('tr-TR')}</span></div><p class="metin"><b>${esc(n.tr.b)}</b></p><div class="dugmeler"><button class="b s" data-ne="${i}">Düzenle</button><button class="b d" data-nd="${i}">Sil</button></div></article>`),'Henüz yazı yok.')}`);
    $('ngo').onclick=()=>{ const v=k=>$(k).value.trim(); if(!v('ntb')||!v('ntm')||!v('neb')||!v('nem')) return toast('Dört alanı da doldur'); const o={id:ed!==null?x.id:'h'+Date.now(),d:ed!==null?x.d:Date.now(),t:v('nt'),tr:{b:v('ntb'),m:v('ntm')},en:{b:v('neb'),m:v('nem')}}; if(ed!==null){ L[ed]=o; ed=null; } else L.unshift(o); put('Yayınlandı'); };
    if($('nvz')) $('nvz').onclick=()=>{ ed=null; draw(); };
    document.querySelectorAll('[data-ne]').forEach(b=>b.onclick=()=>{ ed=+b.dataset.ne; draw(); scrollTo(0,0); }); document.querySelectorAll('[data-nd]').forEach(b=>b.onclick=()=>{ if(confirm('Bu yazı silinsin mi?')){ L.splice(+b.dataset.nd,1); ed=null; put('Silindi'); } }); };
@@ -114,14 +66,14 @@ const R={
   <button class="b" id="cgo">Kaydet ve yayınla</button>`);
   $('cgo').onclick=async()=>{ const txt=$('ct').value.trim(); const o={latest:$('cl').value.trim(),minVer:$('cm').value.trim(),updateTxt:$('cu').value.trim(),storeUrl:$('cs').value.trim(),bundleUrl:$('cz').value.trim(),nativeMin:$('cn').value.trim(),maintenance:$('cb').checked,maintenanceTxt:$('cbt').value.trim(),adsOff:$('ca').checked,freeIap:$('cf').checked,feedbackHook:$('ch').value.trim(),t:F.serverTimestamp()};
    o.notice=txt?(txt===n.txt?n:{id:'n'+Date.now(),txt}):null; await F.setDoc(F.doc(db,'config','live'),o); toast('Yayınlandı'); }; },
- async oyuncu(uid){ M(`<div class="card"><h2>Oyuncu bul</h2><div class="row"><input id="ou" placeholder="Oyuncu kimliği (uid) veya takım adı" style="flex:1" value="${esc(uid||'')}"><button class="b" id="ogo" style="margin:0">Ara</button></div></div><div id="ores"></div>
+ async oyuncu(uid){ M(`<div class="card"><h2>Oyuncu bul</h2><div style="display:flex;gap:8px"><input id="ou" placeholder="uid veya takım adı" value="${esc(uid||'')}"><button class="b" id="ogo" style="margin:0;flex:none">Ara</button></div></div><div id="ores"></div>
   <div class="card"><h2>Herkese hediye</h2><p class="muted">Tüm oyunculara göndermek için hediye kodu oluşturup duyuruda paylaşman en ucuz yol (ücretsiz plan okuma/yazma sınırları).</p></div>`);
   const go=async()=>{ const v=$('ou').value.trim(); if(!v) return; let docs=[]; const d=await F.getDoc(F.doc(db,'users',v)); if(d.exists()) docs=[d]; else docs=(await F.getDocs(F.query(F.collection(db,'users'),F.where('name','==',v),F.limit(10)))).docs;
-   $('ores').innerHTML=docs.length?docs.map(d=>{ const x=d.data(); let s={}; try{ s=JSON.parse(x.save||'{}'); }catch(e){} return `<div class="card"><h2>${esc(x.name||'—')} <span class="tag">${x.google?'Google':'misafir'}</span></h2><div class="muted">uid: ${esc(d.id)} · sürüm ${esc(x.ver)} · son kayıt ${x.savedAt?new Date(x.savedAt).toLocaleString('tr-TR'):'–'} · son görülme ${ts(x.t)}</div>
+   $('ores').innerHTML=docs.length?docs.map(d=>{ const x=d.data(); let s={}; try{ s=JSON.parse(x.save||'{}'); }catch(e){} return `<div class="card"><h2>${esc(x.name||'—')} <span class="tag">${x.google?'Google':'misafir'}</span></h2><div class="muted kucuk-yazi">uid: ${esc(d.id)} · sürüm ${esc(x.ver)} · son kayıt ${x.savedAt?new Date(x.savedAt).toLocaleString('tr-TR'):'–'} · son görülme ${ts(x.t)}</div>
     <div class="g4" style="margin-top:10px"><div class="k"><i>Kupa</i><b>${esc(x.tr||0)}</b></div><div class="k"><i>Coin</i><b>${esc(s.coins??'–')}</b></div><div class="k"><i>Lig kademesi</i><b>${esc(s.lg?(s.lg.tier+1):'–')}</b></div><div class="k"><i>Sezon</i><b>${esc(s.lg?s.lg.season:'–')}</b></div></div>
-    <label>Hediye mesajı</label><input id="im_${d.id}" placeholder="Sorun için özür, hediyen!">${rwForm('i_'+d.id)}<button class="b" data-g="${d.id}">📬 Hediye gönder</button> <button class="b s" data-p="${d.id}">Satın almalar</button> <button class="b d" data-dt="${d.id}">Düello takımını sil</button><div id="pp_${d.id}"></div></div>`; }).join(''):'<div class="card muted">Bulunamadı</div>';
+    <label>Hediye mesajı</label><input id="im_${d.id}" placeholder="Sorun için özür, hediyen!">${rwForm('i_'+d.id)}<div class="dugmeler"><button class="b" data-g="${d.id}">📬 Hediye gönder</button><button class="b s" data-p="${d.id}">Satın almalar</button><button class="b d" data-dt="${d.id}">Düello takımını sil</button></div><div id="pp_${d.id}"></div></div>`; }).join(''):'<div class="card muted">Bulunamadı</div>';
    document.querySelectorAll('[data-g]').forEach(b=>b.onclick=async()=>{ const u=b.dataset.g, rw=rwRead('i_'+u); if(!Object.keys(rw).length) return toast('Ödül gir'); await F.addDoc(F.collection(db,'users',u,'inbox'),{rw,msg:$('im_'+u).value.trim(),t:F.serverTimestamp()}); toast('Gönderildi · oyuncu oyunu açınca alır'); });
-   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{ const u=b.dataset.p; const s=await F.getDocs(F.collection(db,'users',u,'purchases')); $('pp_'+u).innerHTML='<table>'+s.docs.map(d=>`<tr><td>${esc(d.data().id)}</td><td class="muted">${ts(d.data().t)}</td><td class="muted">${esc(d.id)}</td></tr>`).join('')+'</table>'||'Yok'; });
+   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{ const u=b.dataset.p; const s=await F.getDocs(F.collection(db,'users',u,'purchases')); $('pp_'+u).innerHTML=s.docs.map(d=>`<div class="k" style="margin-top:8px"><b class="kucuk">${esc(d.data().id)}</b><i>${ts(d.data().t)} · ${esc(d.id)}</i></div>`).join('')||'<p class="muted">Satın alma yok</p>'; });
    document.querySelectorAll('[data-dt]').forEach(b=>b.onclick=async()=>{ if(!confirm('Düello takımı silinsin mi? (hile/uygunsuz isim)')) return; await F.deleteDoc(F.doc(db,'duelTeams',b.dataset.dt)); toast('Silindi'); }); };
   $('ogo').onclick=go; if(uid) go(); },
  bil(){ const g=k=>localStorage.getItem(k)||'';
@@ -148,15 +100,17 @@ const R={
    catch(e){ $('nres').textContent='❌ Betiğe ulaşılamadı: '+e.message; }
    $('ngo').disabled=false; }; },
  async lb(){ const s=await F.getDocs(F.query(F.collection(db,'duelTeams'),F.orderBy('tr','desc'),F.limit(100)));
-  M(`<div class="card"><h2>Düello sıralaması (ilk 100 gerçek oyuncu)</h2><p class="muted">Uygunsuz isim veya imkânsız kupa görürsen sil; oyuncu bir sonraki maçında takımını yeniden yayınlar.</p><table><tr><th>#</th><th>Takım</th><th>Kupa</th><th>Galibiyet</th><th>Güncelleme</th><th></th></tr>${s.docs.map((d,i)=>{ const x=d.data(); return `<tr><td>${i+1}</td><td><b style="color:${esc(x.col)}">${esc(x.name)}</b></td><td>${esc(x.tr)}</td><td>${esc(x.w||0)}</td><td class="muted">${ts(x.t)}</td><td><a href="#" data-u="${d.id}" style="color:var(--a)">oyuncu</a> <button class="b d" data-x="${d.id}" style="margin:0">🗑</button></td></tr>`; }).join('')}</table></div>`);
-  document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{ if(!confirm('Silinsin mi?')) return; await F.deleteDoc(F.doc(db,'duelTeams',b.dataset.x)); R.lb(); });
-  document.querySelectorAll('[data-u]').forEach(a=>a.onclick=e=>{ e.preventDefault(); tab='oyuncu'; navR(); R.oyuncu(a.dataset.u); }); }
-};
-$('gin').onclick=async()=>{ try{ await U.signInWithPopup(auth,new U.GoogleAuthProvider()); }catch(e){ $('lerr').textContent=e.message; } };
-$('out').onclick=()=>U.signOut(auth);
-U.onAuthStateChanged(auth,async u=>{ $('login').hidden=true; $('app').hidden=true;
- if(!u||u.isAnonymous){ $('login').hidden=false; return; }
- const ad=await F.getDoc(F.doc(db,'admins',u.uid)).catch(()=>null);
- if(!ad||!ad.exists()){ $('login').hidden=false; $('lerr').innerHTML=`Bu hesap yönetici değil.<br>Firebase Console → Firestore → <b>admins</b> koleksiyonuna kimliği <b>${esc(u.uid)}</b> olan boş bir belge ekle.`; return; }
- $('who').textContent=u.email; $('app').hidden=false; navR(); R[tab](); });
+  M(`<p class="muted">İlk 100 gerçek oyuncu. Uygunsuz isim veya imkânsız kupa görürsen sil; oyuncu bir sonraki maçında takımını yeniden yayınlar.</p>${liste(s.docs.map((d,i)=>{ const x=d.data(); return `<article class="card"><div class="ust-satir"><b>${i+1}. <span style="color:${esc(x.col)}">${esc(x.name)}</span></b><b>🏆 ${esc(x.tr)}</b></div><div class="muted kucuk-yazi">Galibiyet ${esc(x.w||0)} · ${ts(x.t)}</div><div class="dugmeler"><button class="b s" data-u="${d.id}">Oyuncu</button><button class="b d" data-x="${d.id}" aria-label="Sil" style="flex:0 0 56px">🗑</button></div></article>`; }),'Sıralamada kimse yok')}`);
+  document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{ if(!confirm('Silinsin mi?')) return; await F.deleteDoc(F.doc(db,'duelTeams',b.dataset.x)); ac('lb'); });
+  document.querySelectorAll('[data-u]').forEach(a=>a.onclick=e=>{ e.preventDefault(); ac('oyuncu',a.dataset.u); }); },
+});
+panel({
+  slug:'pocket-kick', ad:'Pocket Kick', simge:'⚽', renk:'#ffc94a', renkYazi:'#2a1f00', renkZemin:'#3a2f14', fb:FB_CFG,
+  kok:[], // veriler kökte: users, feedback
+  bagli:['ozet','ana','fb','oyuncu','kod','canli','lb','haber','bil'],
+  alt:{lb:'Düello ilk 100'}, hataNotu:'Bağlantını ve Firestore kurallarını kontrol et.',
+  sekmeler,
+  async yetki({F,db,u}){ const d=await F.getDoc(F.doc(db,'admins',u.uid)).catch(()=>null);
+    return d&&d.exists()?null:`Bu hesap yönetici değil. Firebase Console → Firestore → admins koleksiyonuna kimliği ${u.uid} olan boş bir belge ekle.`; },
+});
 </script></body></html>

@@ -7,7 +7,7 @@
 import {panel,kova,kovaAd} from '/admin/panel.js';
 const yildiz=u=>Object.values(u.kayit.yildiz||{}).reduce((a,b)=>a+b,0), vardiya=u=>u.st.vardiya||u.kayit.acik||1;
 panel({
-  slug:'lost-and-balanced', ad:'Lost & Balanced', simge:'⚖️',
+  slug:'lost-and-balanced', ad:'Lost & Balanced', simge:'⚖️', renk:'#1fb5a3', renkYazi:'#05231f', renkZemin:'#16313a',
   fb:{apiKey:'AIzaSyD-XN7hqAWwr8jIDsL2foX7bczJ0t47IDI',authDomain:'dadwith3-games.firebaseapp.com',projectId:'dadwith3-games',storageBucket:'dadwith3-games.firebasestorage.app',messagingSenderId:'1080983014161',appId:'1:1080983014161:web:83a3c73bc275040725dab0'},
   bagli:['ozet','ana','fb','oyuncu'],
   kartlar:[{ad:'Ort. ulaşılan vardiya',f:vardiya},{ad:'Ort. yıldız',f:yildiz},{ad:'Ort. altın',f:u=>u.kayit.kasa}],
