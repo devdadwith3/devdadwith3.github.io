@@ -17,7 +17,7 @@ def tarih(s,L,D2=DATE): return re.sub(r'(<p class="m">)(Last updated|Son güncel
 def taslak(s,L,n): return s.replace('</p>','</p>\n<p class="draft">'+DRAFT[L].format(n=n)+'</p>',1)
 def ek(s,L): return s.replace('<h2>'+('İletişim' if L else 'Contact')+'</h2>',f'<h2>{SITE[L][0]}</h2>\n<p>{SITE[L][1]}</p>\n<h2>'+('İletişim' if L else 'Contact')+'</h2>')
 # taslak oyunların verileri
-F={'shinecatch':'','mud-to-glory':'hesap reklam','final-bid':'','lost-and-balanced':'reklam satis hesap','maze-pals':'cocuk'}
+F={'shinecatch':'','mud-to-glory':'hesap reklam','final-bid':'hesap','lost-and-balanced':'reklam satis hesap','maze-pals':'cocuk'}
 def var(i,k): return k in F[i].split()
 def gizlilik(g,L):
     i,n=g['id'],g['name']
@@ -25,7 +25,7 @@ def gizlilik(g,L):
     if i=='brute-ball': return ek(tarih(sec('brute-ball-privacy.html',L,n),L),L)
     if i=='lost-and-balanced': return ek(tarih(sec('lost-and-balanced-privacy.html',L,n),L),L)
     if i=='shinecatch': return ek(tarih(sec('shinecatch-privacy.html',L,n),L,('December 28, 2026','28 Aralık 2026')),L)
-    if i=='final-bid': return ek(tarih(sec('final-bid-privacy.html',L,n),L),L)
+    if i=='final-bid': return ek(tarih(sec('final-bid-privacy.html',L,n),L,('December 28, 2026','28 Aralık 2026')),L)
     if i=='maze-pals': return ek(tarih(sec('maze-pals-privacy.html',L,n),L),L)
     if i=='mud-to-glory': return ek(tarih(sec('mud-to-glory-privacy.html',L,n),L),L)
     if i=='myth-kickers': return ek(tarih(sec('myth-kickers-privacy.html',L,n),L),L)
@@ -59,7 +59,7 @@ def sartlar(g,L):
     def b(et,tt,e,t): no[0]+=1; o.append(f'<h2>{no[0]}. {(et,tt)[L]}</h2>\n<p>{(e,t)[L]}</p>')
     b('Licence','Kullanım hakkı',"You may play the game for personal, non-commercial use. The game's code, art, sounds, name and logo belong to us or our licensors. You may not copy, sell, modify or redistribute them.",'Oyunu kişisel ve ticari olmayan amaçla oynayabilirsin. Oyunun kodu, görselleri, sesleri, adı ve logosu bize ya da lisans verenlerimize aittir. Bunları kopyalayamaz, satamaz, değiştirip dağıtamazsın.')
     if coc: b('Parents','Ebeveynler','If you are under 18, a parent or guardian must agree to these terms and approve purchases.','18 yaşından küçüksen bu şartları ebeveynin ya da velin kabul etmeli, satın almaları o onaylamalıdır.')
-    if i in ('lost-and-balanced','shinecatch'): b('Account','Hesap','Signing in with Google is optional. Without it your progress is tied to a guest ID on this device and can be lost if you change or reset it.','Google ile giriş isteğe bağlıdır. Giriş yapmazsan ilerlemen bu cihazdaki misafir kimliğine bağlıdır; cihazını değiştirir ya da sıfırlarsan kaybolabilir.')
+    if i in ('lost-and-balanced','shinecatch','final-bid'): b('Account','Hesap','Signing in with Google is optional. Without it your progress is tied to a guest ID on this device and can be lost if you change or reset it.','Google ile giriş isteğe bağlıdır. Giriş yapmazsan ilerlemen bu cihazdaki misafir kimliğine bağlıdır; cihazını değiştirir ya da sıfırlarsan kaybolabilir.')
     elif hes or bb: b('Account','Hesap','Signing in with Google is optional. Without it your progress stays only on your device and can be lost if you change or reset it.','Google ile giriş isteğe bağlıdır. Giriş yapmazsan ilerlemen yalnız cihazında durur; cihazını değiştirir ya da sıfırlarsan kaybolabilir.')
     else: b('Your save','Kaydın','Your progress is stored on your device. If you uninstall the game or change devices it can be lost unless a Google backup exists.'+(' Earned cosmetics are part of this save.' if coc else ''),'İlerlemen cihazında saklanır. Oyunu kaldırır ya da cihaz değiştirirsen, Google yedeğin yoksa kaybolabilir.'+(' Kazanılan süsler de bu kaydın parçasıdır.' if coc else ''))
     if i=='shinecatch': b('Test version','Test sürümü','The closed test version has no ads and no purchases. Duel and leaderboard opponents are computer players.','Kapalı test sürümünde reklam ve satın alma yoktur. Düello ve sıralamadaki rakipler bilgisayar oyuncularıdır.')
@@ -88,6 +88,7 @@ def silme(g,L):
         return s
     if i=='lost-and-balanced': return sec('lost-and-balanced-delete.html',L,n)
     if i=='shinecatch': return sec('shinecatch-delete.html',L,n)
+    if i=='final-bid': return sec('final-bid-delete.html',L,n)
     if i=='mud-to-glory': return sec('mud-to-glory-delete.html',L,n)
     if i=='brute-ball': return sec('brute-ball-delete.html',L,n)
     if i not in F or not var(i,'hesap'): return None
