@@ -3,6 +3,7 @@
 import os,shutil,html,json
 from games import G,MAIL,GROUP
 import legal
+import yardim
 from scenes import sahne
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); URL='https://devdadwith3.github.io'
 from PIL import Image
@@ -30,15 +31,16 @@ STORE=lambda g:f'https://play.google.com/store/apps/details?id={g["pkg"]}'
 SIM={'pocket-kick':'pk-kaos','myth-kickers':'mk-zeus','brute-ball':'bb-idle','shinecatch':'sc-1','maze-pals':'mp-elif','final-bid':'fb-demlik','mud-to-glory':'top','lost-and-balanced':'lb-deri'}
 def beta(L,g=None):
     # 2. adım: testi açık oyun kendi "testçi ol" sayfasına gider, ötekiler testi açılana kadar tıklanmaz
-    def kart(x):
-        ac=x['status']=='test'; ic=f'<img src="/assets/oyun/{SIM[x["id"]]}.webp" alt="" loading="lazy"><b>{html.escape(x["name"])}</b><span>{T(L,"Become a tester","Testçi ol") if ac else T(L,"Test opens soon","Test yakında")}</span>'
-        return f'<li style="--c:{x["c"]}">'+(f'<a href="{TEST(x)}">{ic}</a>' if ac else f'<div>{ic}</div>')+'</li>'
-    indir=lambda x:f'<a class="btn" href="{STORE(x)}">{T(L,"Install","İndir")}: {html.escape(x["name"])}</a>'
+    def kart(x,url,yazi):
+        ac=x['status']=='test'; ic=f'<img src="/assets/oyun/{SIM[x["id"]]}.webp" alt="" loading="lazy"><b>{html.escape(x["name"])}</b><span>{yazi if ac else T(L,"Test opens soon","Test yakında")}</span>'
+        return f'<li style="--c:{x["c"]}">'+(f'<a href="{url(x)}">{ic}</a>' if ac else f'<div>{ic}</div>')+'</li>'
+    kartlar=lambda url,yazi:f'<ul class="ts">{"".join(kart(x,url,yazi) for x in sira)}</ul>'
+    yb=lambda yazi,hedef:f'<button type="button" class="btn" onclick="document.getElementById(\'yardim\').showModal();document.getElementById(\'{hedef}\').scrollIntoView()">{yazi}</button>'
     sira=sorted(G,key=lambda x:(x['status']!='test',x is not g))
     A=[(T(L,'Join the group','Gruba katıl'),T(L,'Use the Google account on your phone. One group covers every game.','Telefonundaki Google hesabını kullan. Tek grup bütün oyunlar için geçerli.')+f'<div class="go"><a class="btn" href="{GROUP}">{T(L,"Join the tester group","Test grubuna katıl")}</a></div>'),
-       (T(L,'Pick a game, become a tester','Oyununu seç, testçi ol'),T(L,'Each game has its own test page. Open it with the same account and tap “Become a tester”.','Her oyunun ayrı test sayfası var. Aynı hesapla aç, “Testçi ol” düğmesine dokun.')+f'<ul class="ts">{"".join(map(kart,sira))}</ul>'),
-       (T(L,'Install and play','Yükle ve oyna'),T(L,'Once you are a tester, get the game on Google Play. Keep the game for 14 days and tell us what broke.','Testçi olduktan sonra oyunu Google Play’den indir. Oyunu 14 gün silme, neyin bozulduğunu bize yaz.')+f'<div class="go" style="display:flex;flex-wrap:wrap;gap:14px">{"".join(indir(x) for x in sira if x["status"]=="test")}</div>')]
-    return f'''<section class="beta alt" id="test"><div class="w"><h2>{T(L,'Join once, test every game','Bir kez katıl, her oyunu test et')}</h2><ol class="ad3">{''.join(f'<li><div><h3>{h}</h3>{x}</div></li>' for h,x in A)}</ol></div></section>'''
+       (T(L,'Pick a game, become a tester','Oyununu seç, testçi ol'),T(L,'A few minutes after joining, open the game’s test page with the same account and tap “Become a tester”.','Gruba katıldıktan birkaç dakika sonra oyunun test sayfasını aynı hesapla aç, “Testçi ol” düğmesine dokun.')+kartlar(TEST,T(L,"Become a tester","Testçi ol"))),
+       (T(L,'Install and play','Yükle ve oyna'),T(L,'A few minutes after becoming a tester, get the game on Google Play. Keep it for 14 days and tell us what broke.','Testçi olduktan birkaç dakika sonra oyunu Google Play’den indir. 14 gün silme, neyin bozulduğunu bize yaz.')+kartlar(STORE,T(L,"Install","İndir"))+f'<div class="go">{yb(T(L,"Got an error?","Hata mı aldın?"),"yh")}</div>')]
+    return f'''<section class="beta alt" id="test"><div class="w"><h2>{T(L,'Join once, test every game','Bir kez katıl, her oyunu test et')}</h2><div class="go">{yb(T(L,"? Help","? Yardım"),"yb")}</div><ol class="ad3">{''.join(f'<li><div><h3>{h}</h3>{x}</div></li>' for h,x in A)}</ol></div></section>{yardim.pencere(L,GROUP,'/assets/oyun/pk-kaos.webp')}'''
 OYUNCAK=[('mk-zeus',.46,0,'myth-kickers'),('fb-demlik',.25,0,'final-bid'),('bb-idle',.44,0,'brute-ball'),('sc-1',.3,0,'shinecatch'),('lb-deri',.21,0,'lost-and-balanced'),('mp-elif',.34,0,'maze-pals'),('top',.14,1,'mud-to-glory'),('pk-kaos',.44,0,'pocket-kick'),('bb-ball',.16,1,'brute-ball'),('sc-4',.2,0,'shinecatch'),('lb-valiz',.16,0,'lost-and-balanced'),('mp-can',.33,0,'maze-pals'),('fb-kedi',.26,0,'final-bid')]
 def ana(L):
     b='/tr/' if L else '/'; ad={g['id']:g['name'] for g in G}
