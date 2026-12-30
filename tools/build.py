@@ -17,7 +17,8 @@ def yaz(yol,L,title,desc,body,img=None,noi=False,extra=''):
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">
 <link rel="canonical" href="{URL}{p}"><link rel="alternate" hreflang="en" href="{URL}{yol}"><link rel="alternate" hreflang="tr" href="{URL}/tr{yol}">
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:image" content="{URL}/assets/{img or 'img/og.jpg'}"><meta property="og:type" content="website">
-<link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css"></head>
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="8bcec166-e921-40aa-bec9-7b0043174b37" data-domains="devdadwith3.github.io"></script><script defer src="/assets/say.js"></script></head>
 <body{extra}>
 {body.replace('%DIL%',f'<a href="{o}" lang="{T(L,"tr","en")}" hreflang="{T(L,"tr","en")}">{T(L,"Türkçe","English")}</a>')}
 </body></html>
@@ -25,7 +26,7 @@ def yaz(yol,L,title,desc,body,img=None,noi=False,extra=''):
     d=R+p; os.makedirs(d,exist_ok=True); open(d+'index.html','w',encoding='utf8').write(s)
 def top(L,ic=''): b='/tr/' if L else '/'; return f'<header class="top"><a class="n" href="{b}">Dev.DadWith3</a>{ic}%DIL%</header>'
 JS='<script src="/assets/matter.min.js"></script><script src="/assets/site.js"></script>'
-def foot(L): return f'''<footer class="alt"><div class="w"><nav class="so" aria-label="{T(L,'Follow','Takip et')}"><a href="https://www.instagram.com/dev_dadwith3/">Instagram</a><a href="https://www.tiktok.com/@dev.dadwith3">TikTok</a><a href="https://www.youtube.com/@dev.dadwith3">YouTube</a></nav><div class="ds"><span>© 2026 Dev.DadWith3</span><a href="mailto:{MAIL}">{MAIL}</a></div></div></footer>'''
+def foot(L): return f'''<footer class="alt"><div class="w"><nav class="so" aria-label="{T(L,'Follow','Takip et')}"><a href="https://www.instagram.com/dev_dadwith3/">Instagram</a><a href="https://www.tiktok.com/@dev.dadwith3">TikTok</a><a href="https://www.youtube.com/@dev.dadwith3">YouTube</a></nav><div class="ds"><span>© 2026 Dev.DadWith3</span><a href="mailto:{MAIL}">{MAIL}</a><span>{T(L,'We count visits anonymously, without cookies (Umami).','Ziyaretleri çerezsiz ve anonim sayıyoruz (Umami).')}</span></div></div></footer>'''
 TEST=lambda g:f'https://play.google.com/apps/testing/{g["pkg"]}'
 STORE=lambda g:f'https://play.google.com/store/apps/details?id={g["pkg"]}'
 SIM={'pocket-kick':'pk-kaos','myth-kickers':'mk-zeus','brute-ball':'bb-idle','shinecatch':'sc-1','maze-pals':'mp-elif','final-bid':'fb-demlik','mud-to-glory':'top','lost-and-balanced':'lb-deri'}
