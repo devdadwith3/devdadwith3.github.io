@@ -26,7 +26,7 @@ def gizlilik(g,L):
     if i=='lost-and-balanced': return ek(tarih(sec('lost-and-balanced-privacy.html',L,n),L),L)
     if i=='shinecatch': return ek(tarih(sec('shinecatch-privacy.html',L,n),L,('December 28, 2026','28 Aralık 2026')),L)
     if i=='final-bid': return ek(tarih(sec('final-bid-privacy.html',L,n),L,('December 28, 2026','28 Aralık 2026')),L)
-    if i=='maze-pals': return ek(tarih(sec('maze-pals-privacy.html',L,n),L),L)
+    if i=='maze-pals': return ek(tarih(sec('maze-pals-privacy.html',L,n),L,('December 30, 2026','30 Aralık 2026')),L)
     if i=='mud-to-glory': return ek(tarih(sec('mud-to-glory-privacy.html',L,n),L),L)
     if i=='myth-kickers': return ek(tarih(sec('myth-kickers-privacy.html',L,n),L),L)
     h=lambda e,t:f'<h2>{(e,t)[L]}</h2>'; p=lambda e,t:f'<p>{(e,t)[L]}</p>'; li=[]
