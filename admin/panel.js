@@ -12,8 +12,13 @@ const YOK={kod:['Kodu oluştur'],canli:['Kaydet ve yayınla'],lb:['Sırayı yeni
 
 export const $=id=>document.getElementById(id);
 export const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Oyuncu belgeleri telefondan gelir, güvenilmez: sayı olması gereken yer sayı, liste olması gereken yer liste yapılır
+export const sayi=v=>typeof v==='number'&&isFinite(v)?v:0;
+const nesne=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
+const SAYILAR=['ilk','oturum','sure','son','gunSayisi','ilkGun'];
+export const temizSt=v=>{ const s={...nesne(v)}; for(const k of SAYILAR) if(k in s) s[k]=sayi(s[k]); s.gunler=Array.isArray(s.gunler)?s.gunler.filter(g=>typeof g==='number'):[]; return s; };
 export const toast=t=>{ const e=$('toast'); e.textContent=t; e.style.display='block'; clearTimeout(e._t); e._t=setTimeout(()=>e.style.display='none',2600); };
-export const ts=t=>t&&t.toDate?t.toDate().toLocaleString('tr-TR'):'';
+export const ts=t=>t&&typeof t.toDate==='function'?t.toDate().toLocaleString('tr-TR'):'';
 export const M=h=>$('main').innerHTML=h;
 export const tikla=(secici,f)=>$('main').querySelectorAll(secici).forEach(e=>e.onclick=ev=>{ ev.preventDefault(); f(e,ev); });
 export const sure=sn=>sn>=3600?`${Math.floor(sn/3600)} sa ${Math.round(sn%3600/60)} dk`:sn>=60?`${Math.round(sn/60)} dk`:`${sn||0} sn`;
@@ -21,7 +26,7 @@ export const kova=(v,sinir)=>{ for(let i=0;i<sinir.length;i++) if(v<sinir[i]) re
 export const kovaAd=(sinir,birim='')=>sinir.map((c,i)=>{ const lo=i?sinir[i-1]:0, hi=c-1; return (lo===hi?lo:lo+'–'+hi)+birim; }).concat([sinir.at(-1)+'+'+birim]);
 export const K=(ad,deger,o={})=>`<div class="k"><i>${esc(ad)}</i><b class="${o.kucuk?'kucuk':''}" style="${o.vurgu?'color:var(--a)':''}">${esc(deger)}</b></div>`;
 export const hero=(ad,deger,ad2,deger2)=>`<div class="hero"><div><i>${esc(ad)}</i><b>${esc(deger)}</b></div><div><i>${esc(ad2)}</i><b>${esc(deger2)}</b></div></div>`;
-export const cubuk=satirlar=>{ const mx=Math.max(1,...satirlar.map(s=>s[1])); return satirlar.map(([ad,v])=>`<div class="bar"><i>${esc(ad)}</i><span><s style="width:${Math.round(100*v/mx)}%"></s></span><b>${v}</b></div>`).join('')||'<p class="muted">Henüz veri yok.</p>'; };
+export const cubuk=satirlar=>{ satirlar=satirlar.map(([ad,v])=>[ad,sayi(v)]); const mx=Math.max(1,...satirlar.map(s=>s[1])); return satirlar.map(([ad,v])=>`<div class="bar"><i>${esc(ad)}</i><span><s style="width:${Math.round(100*v/mx)}%"></s></span><b>${v}</b></div>`).join('')||'<p class="muted">Henüz veri yok.</p>'; };
 export const grafikler=list=>`<div class="g3">${list.map(([b,h])=>`<div class="card"><h2>${esc(b)}</h2>${h}</div>`).join('')}</div>`;
 export const liste=(kartlar,bos)=>kartlar.length?kartlar.join(''):`<div class="card muted">${esc(bos)}</div>`;
 
@@ -53,15 +58,15 @@ export async function panel(o){
 
   // Geri bildirim: bütün oyunlarda aynı
   const fb=async()=>{ const s=await F.getDocs(F.query(mesajlar(),F.orderBy('t','desc'),F.limit(100)));
-    M(liste(s.docs.map(d=>{ const x=d.data(); return `<article class="card"><div class="ust-satir"><span class="tag ${x.read?'':'new'}">${esc(x.cat)}</span><span class="muted kucuk-yazi">${ts(x.t)}</span></div><p class="metin">${esc(x.msg)}</p><div class="muted kucuk-yazi">${esc(x.meta)}</div>${x.name||x.contact?`<div class="kucuk-yazi">${esc(x.name)} <span class="muted">${esc(x.contact)}</span></div>`:''}<div class="dugmeler"><button class="b s" data-u="${esc(x.uid)}">Oyuncuya git</button><button class="b s" data-r="${d.id}" aria-label="${x.read?'Okunmadı yap':'Okundu'}" style="flex:0 0 56px">${x.read?'↺':'✓'}</button><button class="b d" data-x="${d.id}" aria-label="Sil" style="flex:0 0 56px">🗑</button></div></article>`; }),'Henüz mesaj yok'));
+    M(liste(s.docs.map(d=>{ const x=d.data(); return `<article class="card"><div class="ust-satir"><span class="tag ${x.read?'':'new'}">${esc(x.cat)}</span><span class="muted kucuk-yazi">${ts(x.t)}</span></div><p class="metin">${esc(x.msg)}</p><div class="muted kucuk-yazi">${esc(x.meta)}</div>${x.name||x.contact?`<div class="kucuk-yazi">${esc(x.name)} <span class="muted">${esc(x.contact)}</span></div>`:''}<div class="dugmeler"><button class="b s" data-u="${esc(x.uid)}">Oyuncuya git</button><button class="b s" data-r="${esc(d.id)}" aria-label="${x.read?'Okunmadı yap':'Okundu'}" style="flex:0 0 56px">${x.read?'↺':'✓'}</button><button class="b d" data-x="${esc(d.id)}" aria-label="Sil" style="flex:0 0 56px">🗑</button></div></article>`; }),'Henüz mesaj yok'));
     const bul=id=>s.docs.find(d=>d.id===id), yenile=()=>{ rozet(); ac('fb'); };
     tikla('[data-r]',async b=>{ const d=bul(b.dataset.r); await F.updateDoc(d.ref,{read:!d.data().read}); yenile(); });
     tikla('[data-x]',async b=>{ if(!confirm('Silinsin mi?')) return; await F.deleteDoc(bul(b.dataset.x).ref); yenile(); });
     tikla('[data-u]',b=>ac('oyuncu',b.dataset.u)); };
 
   // Kullanıcı belgesi + içindeki kayıt
-  const coz=d=>{ const x={id:d.id,...d.data()}; try{ const s=JSON.parse(x.save||'{}'); x.kayit=s.k||{}; }catch(e){ x.kayit={}; } x.st=x.st||{}; return x; };
-  const gorulen=u=>u.t&&u.t.toMillis?u.t.toMillis():0;
+  const coz=d=>{ const x={id:d.id,...d.data()}; try{ x.kayit=nesne(nesne(JSON.parse(x.save||'{}')).k); }catch(e){ x.kayit={}; } x.st=temizSt(x.st); return x; };
+  const gorulen=u=>u.t&&typeof u.t.toMillis==='function'?u.t.toMillis():0;
   const limitKutusu=(anahtar,lim)=>({html:`<div class="card"><label for="alim">Okunacak en fazla kayıt</label><div class="row"><input id="alim" type="number" value="${lim}" style="width:130px"><button class="b s" id="algo" style="margin:0">Uygula</button></div></div>`,
     bagla:()=>{ $('algo').onclick=()=>{ localStorage.setItem(anahtar,Math.max(50,Math.min(5000,+$('alim').value||500))); ac('ana'); }; }});
 
