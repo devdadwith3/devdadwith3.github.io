@@ -1,5 +1,5 @@
 // Ortak oyun paneli (önce telefon). Her oyun yalnız kendi ayarını verir (admin/<oyun>/index.html).
-// Hazır sekmeler (Özet, Analitik, Geri bildirim, Oyuncular) games/<slug>/… verisini okur; oyun isterse
+// Hazır sekmeler (Özet, Analitik, Geri bildirim, Oyuncular, Canlı ayarlar) games/<slug>/… verisini okur; oyun isterse
 // `sekmeler` ile bir sekmenin yerine kendisininkini koyar. Yetki Firestore kurallarındadır.
 const V='10.12.2', B=`https://www.gstatic.com/firebasejs/${V}/`;
 export const TABS={ozet:['Özet',''],ana:['Analitik',''],fb:['Geri bildirim',''],oyuncu:['Oyuncular',''],
@@ -101,6 +101,23 @@ export async function panel(o){
        await F.deleteDoc(d.ref); toast('Silindi · giriş hesabını Console → Authentication\'dan sil'); rozet(); ac('oyuncu'); }; };
     $('ogo').onclick=goster; tikla('[data-u]',a=>{ $('ou').value=a.dataset.u; goster(); scrollTo(0,0); }); if(uid) await goster(); },
   };
+  // Canlı ayarlar: games/<slug>/config/live. Oyun açılışta okur; boş alan "yok" demektir.
+  R.canli=async()=>{ const ref=F.doc(db,...kok,'config','live'), c=(await F.getDoc(ref)).data()||{}, n=c.notice||{}, g=c.updateTxt||{};
+    const alan=(id,ad,v,ipucu='')=>`<label for="${id}">${ad}</label><input id="${id}" value="${esc(v||'')}" placeholder="${ipucu}">`;
+    const iki=(id,v)=>`<div class="g2"><div><label for="${id}tr">Türkçe</label><textarea id="${id}tr" maxlength="500">${esc(v.tr||'')}</textarea></div><div><label for="${id}en">İngilizce (diğer bütün diller)</label><textarea id="${id}en" maxlength="500">${esc(v.en||'')}</textarea></div></div>`;
+    M(`<div class="card"><h2>Güncelleme</h2><p class="muted">Sürümü mağazada yayına girdikten sonra yaz. Biçim: 2.50.0</p><div class="g2"><div>${alan('cl','Son sürüm',c.latest,'2.50.0')}</div><div>${alan('cm','Zorunlu en düşük sürüm',c.minVer,'boş: zorlama yok')}</div></div>${alan('cs','Mağaza adresi',c.storeUrl,'boş: oyunun Play sayfası')}<p class="muted">Güncelleme notu</p>${iki('cu',g)}</div>
+    <div class="card"><h2>Duyuru</h2><p class="muted">Her oyuncuya bir kez gösterilir. Metni değiştirip kaydedersen yeniden gösterilir.</p>${iki('cd',n)}</div>
+    <div class="card"><h2>Bakım</h2><div class="chk"><input type="checkbox" id="cb" ${c.maintenance?'checked':''}><span>Bakım modu (oyuncuya uyarı çıkar, oyun oynanır)</span></div></div>
+    <button class="b" id="cgo">Kaydet ve yayınla</button>`);
+    $('cgo').onclick=async()=>{ const v=id=>$(id).value.trim(), latest=v('cl'), minVer=v('cm'), storeUrl=v('cs'), tr=v('cdtr'), en=v('cden');
+      if([latest,minVer].some(x=>x&&!/^\d+\.\d+\.\d+$/.test(x))) return toast('Sürüm 2.50.0 biçiminde olmalı');
+      const say=x=>x.split('.').map(Number), buyuk=(a,b)=>{ const x=say(a), y=say(b); for(let i=0;i<3;i++) if(x[i]!==y[i]) return x[i]>y[i]; return false; };
+      if(minVer&&(!latest||buyuk(minVer,latest))) return toast('Zorunlu sürüm, son sürümden büyük olamaz');
+      if(storeUrl&&!/^(https|market):\/\//.test(storeUrl)) return toast('Mağaza adresi https:// ile başlamalı');
+      if(minVer&&minVer!==c.minVer&&!confirm(`${minVer} altındaki oyuncular güncellemeden oynayamayacak. Kaydedilsin mi?`)) return;
+      const notice=tr||en?(tr===(n.tr||'')&&en===(n.en||'')&&n.id?n:{id:'n'+Date.now(),tr,en}):null;
+      try{ await F.setDoc(ref,{latest,minVer,storeUrl,updateTxt:{tr:v('cutr'),en:v('cuen')},notice,maintenance:$('cb').checked}); toast('Yayınlandı'); ac('canli'); }
+      catch(e){ console.warn(e); toast('Kaydedilemedi: '+e.message); } }; };
   // Oyuna özgü sekmeler hazır olanların yerine geçer
   Object.assign(R,o.sekmeler?o.sekmeler({F,db,ac,say,rozet,limitKutusu}):{});
 
