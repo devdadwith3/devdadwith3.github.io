@@ -91,6 +91,7 @@ def silme(g,L):
     if i=='final-bid': return sec('final-bid-delete.html',L,n)
     if i=='mud-to-glory': return sec('mud-to-glory-delete.html',L,n)
     if i=='brute-ball': return sec('brute-ball-delete.html',L,n)
+    if i=='maze-pals': return sec('maze-pals-delete.html',L,n)
     if i not in F or not var(i,'hesap'): return None
     pub=' and leaderboard entries' if var(i,'duello') else ''; put=', düello ve sıralama kayıtların' if var(i,'duello') else ''
     fe='; feedback messages for up to 2 years' if var(i,'bildirim') else ''; ft='; geri bildirim mesajların en fazla 2 yıl' if var(i,'bildirim') else ''

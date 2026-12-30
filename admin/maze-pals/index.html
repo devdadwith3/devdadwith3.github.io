@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<title>Maze Pals · Yönetim</title><link rel="stylesheet" href="/admin/panel.css">
+<style>.tb{width:100%;border-collapse:collapse;font-size:13px}.tb th,.tb td{text-align:right;padding:6px 3px;border-bottom:1px solid var(--c)}.tb th{color:var(--m);font-weight:600}.tb th:first-child,.tb td:first-child{text-align:left}</style></head><body>
+<script type="module">
+// Maze Pals'a özgü ayarlar. Analitik sekmesi oyunun kendi sorularına göre çizilir (nerede bırakılıyor, nerede zorlanılıyor).
+import {panel,M,$,K,cubuk,grafikler,sure,esc,kova,kovaAd} from '/admin/panel.js';
+const BOLUM=['Çalı Bahçesi','Oyuncak Kalesi','Mavi Sarnıç','Aynalı Köşk','Saat Kulesi','Kâğıt Ülke'];
+const HIK={mert:"Ege'nin Yarışı",elif:"Cemre'nin Ezgisi",kaan:"Can'ın Haritası",defne:"Defne'nin Defteri"};
+const uzak=u=>u.st.enUzak||0, biten=u=>u.st.enBiten||0;
+const gorulen=u=>u.t&&u.t.toMillis?u.t.toMillis():0, gun=864e5;
+const oran=(a,b)=>b?Math.round(100*a/b)+'%':'–';
+const topla=(L,f)=>L.reduce((a,u)=>a+(f(u)||0),0);
+const tablo=(bas,satirlar)=>satirlar.length?`<table class="tb"><tr>${bas.map(b=>`<th>${esc(b)}</th>`).join('')}</tr>${satirlar.map(s=>`<tr>${s.map(h=>`<td>${esc(h)}</td>`).join('')}</tr>`).join('')}</table>`:'<p class="muted">Henüz veri yok.</p>';
+const kutu=(baslik,ic,not)=>`<div class="card"><h2>${esc(baslik)}</h2>${ic}${not?`<p class="muted kucuk-yazi">${esc(not)}</p>`:''}</div>`;
+const durakAdi=k=>{ const [b,n]=k.split('-'); return `${b==='90'?'Günün turu':+b>=10?'Hikâye '+b:'Bölüm '+b} · durak ${n}`; };
+const enCok=(m,n=12)=>cubuk(Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,n));
+const SAKLA=365; // gün: gizlilik metnindeki "12 ay"
+
+// 12 aydır açılmayan oyuncuların verisi ve 12 aydan eski mesajlar silinir (panel her açıldığında)
+async function temizle({F,db}){
+  const once=new Date(Date.now()-SAKLA*gun); let n=0;
+  for(const ad of ['users','feedback']){
+    const s=await F.getDocs(F.query(F.collection(db,'games','maze-pals',ad),F.where('t','<',once),F.limit(200)));
+    for(const d of s.docs){ await F.deleteDoc(d.ref); n++; } }
+  return n;
+}
+
+function analitik({F,db,limitKutusu}){
+  return { async ana(){
+    const lim=+(localStorage.getItem('maze-pals_ana_lim')||1000);
+    const L=(await F.getDocs(F.query(F.collection(db,'games','maze-pals','users'),F.orderBy('t','desc'),F.limit(lim)))).docs.map(d=>{ const x=d.data(); return {...x,id:d.id,st:x.st||{}}; });
+    const bugun=Math.floor((Date.now()+3*3600e3)/gun), N=L.length;
+    const ret=d=>{ const c=L.filter(u=>u.st.ilkGun&&bugun-u.st.ilkGun>d); return c.length?oran(c.filter(u=>(u.st.gunler||[]).includes(u.st.ilkGun+d)).length,c.length)+' ('+c.length+')':'–'; };
+    // Hikâye hunisi: her bölüme ulaşan ve bitiren oyuncu
+    const huni=BOLUM.map((ad,i)=>{ const n=i+1, g=L.filter(u=>uzak(u)>=n), b=L.filter(u=>biten(u)>=n), oynayan=L.filter(u=>u.st.bolum?.[n]?.s);
+      return [`${n}. ${ad}`,g.length,b.length,oran(b.length,g.length),oynayan.length?Math.round(topla(oynayan,u=>u.st.bolum[n].s)/oynayan.length/60)+' dk':'–']; });
+    // 3 gündür gelmeyenler en son neredeydi
+    const giden=L.filter(u=>Date.now()-gorulen(u)>3*gun), nerede={}; giden.forEach(u=>{ const y=u.st.yer||'(oyuna girmedi)'; nerede[y]=(nerede[y]||0)+1; });
+    const bul={}; L.forEach(u=>Object.entries(u.st.bul||{}).forEach(([ad,q])=>{ const t=bul[ad]||(bul[ad]={n:0,a:0,c:0,v:0,s:0,i:0}); t.n++; for(const k of ['a','c','v','s','i']) t[k]+=q[k]||0; }));
+    const bulmaca=Object.entries(bul).sort((a,b)=>b[1].v/b[1].a-a[1].v/a[1].a).map(([ad,t])=>[ad,t.n,t.a,oran(t.c,t.a),oran(t.v,t.a),sure(Math.round(t.s/t.a)),(t.i/t.a).toFixed(1)]);
+    const dus={}, tak={}; L.forEach(u=>Object.entries(u.st.durak||{}).forEach(([k,q])=>{ if(q.d) dus[durakAdi(k)]=(dus[durakAdi(k)]||0)+q.d; if(q.t) tak[durakAdi(k)]=(tak[durakAdi(k)]||0)+q.t; }));
+    // Tam Sürüm kilidi: sıkılmaktan ayrı sayılır
+    const kl=L.filter(u=>u.st.kilit?.g), k=ad=>kl.filter(u=>u.st.kilit[ad]).length;
+    const hik=Object.entries(HIK).map(([id,ad])=>[ad,L.filter(u=>u.st.hik?.[id]?.a).length,L.filter(u=>u.st.hik?.[id]?.c).length]);
+    const gunluk=[...Array(14)].map((_,i)=>{ const g=bugun-13+i; return [new Date(g*gun).toLocaleDateString('tr-TR',{day:'numeric',month:'short',timeZone:'UTC'}), L.filter(u=>(u.st.gunler||[]).includes(g)).length]; });
+    const say=f=>{ const m={}; L.forEach(u=>{ const q=f(u); m[q]=(m[q]||0)+1; }); return enCok(m); };
+    const sureler=L.map(u=>kova((u.st.sure||0)/60,[2,5,15,60]));
+    const lk=limitKutusu('maze-pals_ana_lim',lim);
+    M(`<div class="g4 ust">${K('Son 24 saat aktif',L.filter(u=>Date.now()-gorulen(u)<gun).length)}${K('Son 7 günde yeni',L.filter(u=>Date.now()-(u.st.ilk||0)<7*gun).length)}${K('1. gün geri dönüş',ret(1),{kucuk:true})}${K('7. gün geri dönüş',ret(7),{kucuk:true})}
+      ${K('Ort. oturum süresi',sure(Math.round(topla(L,u=>u.st.sure)/Math.max(1,topla(L,u=>u.st.oturum)))),{kucuk:true})}${K('Ort. oturum sayısı',N?(topla(L,u=>u.st.oturum)/N).toFixed(1):'–')}${K('Hikâyeyi bitiren',oran(L.filter(u=>biten(u)>=6).length,N),{kucuk:true})}${K('Tam Sürüm (deneme)',L.filter(u=>u.st.tam).length)}</div>
+      ${kutu('Hikâye hunisi',tablo(['Bölüm','Ulaşan','Bitiren','Oran','Ort. süre'],huni))}
+      ${kutu(`Bıraktığı yer (${giden.length} oyuncu)`,enCok(nerede,15),'3 gündür oyunu açmayanların son bulunduğu yer.')}
+      ${kutu('Bulmacalar',tablo(['Bulmaca','Oyuncu','Açma','Çözme','Vazgeçme','Ort. süre','İpucu'],bulmaca),'En çok vazgeçilen üstte. İpucu: açma başına istenen.')}
+      ${grafikler([['En çok düşülen duraklar',enCok(dus)],['Takılınan duraklar (90 sn ilerleyememe)',enCok(tak)]])}
+      ${kutu('Tam Sürüm kilidi (3. bölüm sonu)',cubuk([['Ekranı gören',kl.length],['Satın al\'a basan',k('al')],['Mağazaya bakan',k('mg')],['Ana menüye dönen',k('mn')],['Satın alan (deneme)',k('sat')],['Görüp 3 gündür gelmeyen',kl.filter(u=>Date.now()-gorulen(u)>3*gun).length]]))}
+      ${kutu('Arkadaş hikâyeleri',tablo(['Hikâye','Başlayan','Bitiren'],hik))}
+      ${kutu('Günün turu ve Bulmacalar sekmesi',cubuk([['Turu başlatan',L.filter(u=>u.st.tur?.a).length],['Turu bitiren',L.filter(u=>u.st.tur?.c).length],['Sekmede oynayan',L.filter(u=>u.st.sekme).length]]))}
+      ${grafikler([['Günlük oyuncu (son 14 gün)',cubuk(gunluk)],['Toplam oynama',cubuk(kovaAd([2,5,15,60],' dk').map((ad,i)=>[ad,sureler.filter(s=>s===i).length]))],['Dil',say(u=>u.lang||'?')],['Sürüm',say(u=>u.ver||'?')]])}
+      ${lk.html}<p class="muted kucuk-yazi">Son ${N} oyuncudan hesaplanır. Veri yalnız Android uygulamasından ve istatistiği açık oyunculardan gelir.</p>`); lk.bagla(); } };
+}
+
+panel({
+  slug:'maze-pals', ad:'Maze Pals', simge:'🌿', renk:'#ffc62e', renkYazi:'#17324a', renkZemin:'#17324a',
+  fb:{apiKey:'AIzaSyD-XN7hqAWwr8jIDsL2foX7bczJ0t47IDI',authDomain:'dadwith3-games.firebaseapp.com',projectId:'dadwith3-games',storageBucket:'dadwith3-games.firebasestorage.app',messagingSenderId:'1080983014161',appId:'1:1080983014161:web:83a3c73bc275040725dab0'},
+  bagli:['ozet','ana','fb','oyuncu'], kartlar:[], dagilimlar:[],
+  sutun:{ad:'Bölüm',f:uzak},
+  oyuncu:[{ad:'Ulaşılan bölüm',f:uzak},{ad:'Biten bölüm',f:biten},{ad:'Son yer',f:u=>u.st.yer||'–'},{ad:'Bulmaca çözme',f:u=>Object.values(u.st.bul||{}).reduce((a,q)=>a+(q.c||0),0)},{ad:'Kilit ekranı',f:u=>u.st.kilit?.g||0}],
+  sekmeler:analitik, acilis:temizle,
+});
+</script></body></html>

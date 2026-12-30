@@ -113,5 +113,8 @@ export async function panel(o){
     // Yönetici mi: oyun kendi denetimini verir, vermezse kurallar kullanıcı listesine izin veriyor mu diye bakılır
     const hata=await (o.yetki?o.yetki({F,db,u}):F.getDocs(F.query(users(),F.limit(1))).then(()=>null,e=>e.code==='permission-denied'?'Bu hesap yönetici değil ya da Firestore kuralları henüz yayınlanmadı.':e.message));
     if(hata){ $('login').hidden=false; $('lerr').textContent=hata; return; }
-    $('who').textContent=u.email; $('av').textContent=(u.email||'?')[0].toUpperCase(); $('app').hidden=false; ac(tab); rozet(); });
+    $('who').textContent=u.email; $('av').textContent=(u.email||'?')[0].toUpperCase(); $('app').hidden=false;
+    // Oyun isterse açılışta bir iş yapar (ör. saklama süresi dolan verileri silmek)
+    if(o.acilis) try{ const n=await o.acilis({F,db}); if(n) toast('Saklama süresi dolan '+n+' kayıt silindi'); }catch(e){ console.warn(e); }
+    ac(tab); rozet(); });
 }
