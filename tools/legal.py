@@ -21,7 +21,7 @@ F={'shinecatch':'','mud-to-glory':'hesap reklam','final-bid':'hesap','lost-and-b
 def var(i,k): return k in F[i].split()
 def gizlilik(g,L):
     i,n=g['id'],g['name']
-    if i=='pocket-kick': return ek(tarih(sec('pocket-kick-privacy.html',L,n),L,('December 28, 2026','28 Aralık 2026')),L)
+    if i=='pocket-kick': return ek(tarih(sec('pocket-kick-privacy.html',L,n),L,('January 2, 2027','2 Ocak 2027')),L)
     if i=='brute-ball': return ek(tarih(sec('brute-ball-privacy.html',L,n),L),L)
     if i=='lost-and-balanced': return ek(tarih(sec('lost-and-balanced-privacy.html',L,n),L),L)
     if i=='shinecatch': return ek(tarih(sec('shinecatch-privacy.html',L,n),L,('December 28, 2026','28 Aralık 2026')),L)
